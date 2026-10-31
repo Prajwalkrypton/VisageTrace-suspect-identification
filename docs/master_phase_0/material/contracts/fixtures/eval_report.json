@@ -1,0 +1,38 @@
+{
+  "name": "test_final",
+  "created_at": "2026-11-02T14:05:00Z",
+  "payload": {
+    "note": "MOCK NUMBERS, structure only",
+    "fused": {
+      "rank1": 0.0,
+      "rank3": 0.0,
+      "auc": 0.0,
+      "f1": 0.0
+    },
+    "per_cell_rank1": {
+      "none/clean": 0.0,
+      "mask/degraded": 0.0
+    },
+    "cmc": {
+      "fused": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "ablations": [
+      {
+        "row": "A1",
+        "query": "raw sketch",
+        "rank1": 0.0
+      }
+    ]
+  }
+}

@@ -1,0 +1,61 @@
+/* VisageTrace semantic tokens. Merge into the CSS file shadcn's init created (src/index.css or globals.css).
+   Keep shadcn's own variables; set its base colour to zinc and dark as default (class="dark" on <html>).
+   Then expose the tokens to Tailwind:
+     Tailwind v4 (shadcn default today): add the @theme inline block below.
+     Tailwind v3: in tailwind.config extend.colors add
+       match: "var(--match)", caution: "var(--caution)", danger: "var(--danger)",
+       chart: { 1: "var(--chart-1)", ..., 7: "var(--chart-7)" }                                         */
+
+:root,
+.dark {
+  --match: #10b981;      /* emerald-500: above threshold, success */
+  --caution: #f59e0b;    /* amber-500: below threshold, low quality */
+  --danger: #f43f5e;     /* rose-500: errors, "not him" */
+  --chart-1: #3b82f6;
+  --chart-2: #f59e0b;
+  --chart-3: #10b981;
+  --chart-4: #f43f5e;
+  --chart-5: #a78bfa;
+  --chart-6: #22d3ee;
+  --chart-7: #a1a1aa;
+  --heat-0: #27272a;     /* heatmap low (zinc-800) */
+  --heat-1: #3b82f6;     /* heatmap high (blue-500) */
+  --scanline: rgb(59 130 246 / 0.35);
+}
+
+@theme inline {
+  --color-match: var(--match);
+  --color-caution: var(--caution);
+  --color-danger: var(--danger);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-7: var(--chart-7);
+  --font-sans: "Geist", "Geist Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+.num,
+td,
+th {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Stage tile scan line used while the pipeline is processing (see motion spec). */
+@keyframes vt-scan {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(100%); }
+}
+.vt-scanline {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, transparent 0%, var(--scanline) 50%, transparent 100%);
+  animation: vt-scan 1.4s linear infinite;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .vt-scanline { animation: none; opacity: 0; }
+}

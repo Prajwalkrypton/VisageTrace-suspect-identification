@@ -1,0 +1,39 @@
+{
+  "items": [
+    {
+      "query_id": "3f2b6c1e-8a4d-4b1e-9c55-0d7e2a9b6f10",
+      "created_at": "2026-11-02T14:05:00Z",
+      "fusion_method": "gate",
+      "has_sketch": true,
+      "has_cctv": true,
+      "top1": {
+        "rank": 1,
+        "subject": {
+          "id": 112,
+          "subject_code": "f-112-01",
+          "display_name": "Subject 112",
+          "split": "test",
+          "photo_url": "/media/gallery/f-112-01",
+          "attributes": {
+            "sex": "f"
+          }
+        },
+        "cosine": 0.612,
+        "probability": 0.81,
+        "above_threshold": true,
+        "region_scores": {
+          "eyes": 0.82,
+          "brows": 0.74,
+          "nose": 0.69,
+          "mouth": 0.51,
+          "jaw": 0.66
+        }
+      },
+      "feedback_count": 1,
+      "thumbnail_url": "/media/queries/3f2b6c1e-8a4d-4b1e-9c55-0d7e2a9b6f10/cctv_input.png"
+    }
+  ],
+  "total": 1,
+  "limit": 20,
+  "offset": 0
+}

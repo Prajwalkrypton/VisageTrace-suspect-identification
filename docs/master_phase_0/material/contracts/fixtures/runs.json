@@ -1,0 +1,14 @@
+[
+  {
+    "run_id": "20261102-0930_M2_sketch_finetune",
+    "phase": "M2",
+    "title": "GAN 1.0 fine-tune (MOCK NUMBERS)",
+    "started_at": "2026-11-02T14:05:00Z",
+    "best_epoch": 140,
+    "best": {
+      "val_rank1": 0.0,
+      "val_rank3": 0.0,
+      "val_auc": 0.0
+    }
+  }
+]

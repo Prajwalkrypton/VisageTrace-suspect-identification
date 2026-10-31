@@ -1,0 +1,5 @@
+{
+  "error": "no_face_detected",
+  "detail": "No face found in the CCTV image. Try a tighter crop.",
+  "request_id": "req-7f3a"
+}

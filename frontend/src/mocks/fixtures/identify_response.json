@@ -1,0 +1,165 @@
+{
+  "query_id": "3f2b6c1e-8a4d-4b1e-9c55-0d7e2a9b6f10",
+  "created_at": "2026-11-02T14:05:00Z",
+  "model_version": "mock-0.1",
+  "stages": [
+    {
+      "key": "sketch_input",
+      "label": "Sketch (input)",
+      "image_url": "/media/queries/3f2b6c1e-8a4d-4b1e-9c55-0d7e2a9b6f10/sketch_input.png",
+      "ms": 40.0
+    },
+    {
+      "key": "sketch_aligned",
+      "label": "Sketch (aligned)",
+      "image_url": "/media/queries/3f2b6c1e-8a4d-4b1e-9c55-0d7e2a9b6f10/sketch_aligned.png",
+      "ms": 70.0
+    },
+    {
+      "key": "sketch_photo",
+      "label": "Synthesized photo (GAN 1.0)",
+      "image_url": "/media/queries/3f2b6c1e-8a4d-4b1e-9c55-0d7e2a9b6f10/sketch_photo.png",
+      "ms": 100.0
+    },
+    {
+      "key": "cctv_input",
+      "label": "CCTV (input)",
+      "image_url": "/media/queries/3f2b6c1e-8a4d-4b1e-9c55-0d7e2a9b6f10/cctv_input.png",
+      "ms": 130.0
+    },
+    {
+      "key": "cctv_enhanced",
+      "label": "Enhanced (GFPGAN)",
+      "image_url": "/media/queries/3f2b6c1e-8a4d-4b1e-9c55-0d7e2a9b6f10/cctv_enhanced.png",
+      "ms": 160.0
+    },
+    {
+      "key": "cctv_occlusion_mask",
+      "label": "Predicted occlusion",
+      "image_url": "/media/queries/3f2b6c1e-8a4d-4b1e-9c55-0d7e2a9b6f10/cctv_occlusion_mask.png",
+      "ms": 190.0
+    },
+    {
+      "key": "cctv_restored",
+      "label": "Restored face (GAN 2.0)",
+      "image_url": "/media/queries/3f2b6c1e-8a4d-4b1e-9c55-0d7e2a9b6f10/cctv_restored.png",
+      "ms": 220.0
+    }
+  ],
+  "sketch": {
+    "available": true,
+    "quality": {
+      "det_conf": 0.95,
+      "emb_norm": 21.0,
+      "edge_density": 0.12,
+      "blur": 0.8
+    },
+    "quality_score": 0.78
+  },
+  "cctv": {
+    "available": true,
+    "quality": {
+      "det_conf": 0.8,
+      "emb_norm": 17.5,
+      "occlusion_ratio": 0.22,
+      "blur": 0.4
+    },
+    "quality_score": 0.52
+  },
+  "fusion": {
+    "method": "gate",
+    "alpha": 0.61,
+    "gate_hist": [
+      3,
+      9,
+      22,
+      48,
+      77,
+      101,
+      98,
+      80,
+      52,
+      22
+    ],
+    "score_weights": null
+  },
+  "results": [
+    {
+      "rank": 1,
+      "subject": {
+        "id": 112,
+        "subject_code": "f-112-01",
+        "display_name": "Subject 112",
+        "split": "test",
+        "photo_url": "/media/gallery/f-112-01",
+        "attributes": {
+          "sex": "f"
+        }
+      },
+      "cosine": 0.612,
+      "probability": 0.81,
+      "above_threshold": true,
+      "region_scores": {
+        "eyes": 0.82,
+        "brows": 0.74,
+        "nose": 0.69,
+        "mouth": 0.51,
+        "jaw": 0.66
+      }
+    },
+    {
+      "rank": 2,
+      "subject": {
+        "id": 87,
+        "subject_code": "f-087-01",
+        "display_name": "Subject 087",
+        "split": "test",
+        "photo_url": "/media/gallery/f-087-01",
+        "attributes": {
+          "sex": "f"
+        }
+      },
+      "cosine": 0.402,
+      "probability": 0.11,
+      "above_threshold": true,
+      "region_scores": {
+        "eyes": 0.61,
+        "brows": 0.58,
+        "nose": 0.55,
+        "mouth": 0.47,
+        "jaw": 0.52
+      }
+    },
+    {
+      "rank": 3,
+      "subject": {
+        "id": 140,
+        "subject_code": "m-140-01",
+        "display_name": "Subject 140",
+        "split": "test",
+        "photo_url": "/media/gallery/m-140-01",
+        "attributes": {
+          "sex": "f"
+        }
+      },
+      "cosine": 0.287,
+      "probability": 0.04,
+      "above_threshold": false,
+      "region_scores": {
+        "eyes": 0.44,
+        "brows": 0.49,
+        "nose": 0.41,
+        "mouth": 0.39,
+        "jaw": 0.45
+      }
+    }
+  ],
+  "threshold": 0.3,
+  "timings_ms": {
+    "sketch_branch": 180.2,
+    "cctv_branch": 410.7,
+    "search": 6.3,
+    "total": 640.9
+  },
+  "round": 0
+}

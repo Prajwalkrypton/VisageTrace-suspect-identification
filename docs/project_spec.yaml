@@ -1,0 +1,182 @@
+# VisageTrace project spec, machine-readable. Version 1.0 (31 Oct 2026).
+# Human version: docs/PROJECT_SPEC.md. Both are checked against configs, material code and docs by
+# docs/master_phase_0/tests/check_spec_consistency.py. Change a number HERE first, then everywhere the checker
+# reports, then log it in docs/status/DECISIONS.md.
+
+version: "1.0"
+
+data:
+  dataset: CUHK student subset of CUFS
+  kaggle: https://www.kaggle.com/datasets/arbazkhan971/cuhk-face-sketch-database-cufs
+  identities: 188
+  splits: {train: 76, val: 12, test: 100}
+  split_seed: 42
+  split_stratify: sex prefix of the CUHK key (f/m)
+  key_regex: "(?i)([fm])\\d?-(\\d{3})-(\\d{2})"
+  canonical_size: 256
+  landmarks: [eye_l, eye_r, nose, mouth_l, mouth_r]
+  val_gallery: 88            # train + val photos
+  test_galleries: {G100: 100, G188: 188}
+  train_probe_ids: 12
+
+cctv:
+  occlusions: [none, mask, glasses, both]
+  qualities: [clean, degraded]
+  cells: 8
+  variants_train: 2
+  variants_eval: 1
+  total_images: 2112          # 76*16 + 12*8 + 100*8
+  mirror: true
+  yaw_deg: 15
+  roll_deg: 10
+  scale_jitter: 0.08
+  face_px_degraded: [32, 64]
+  gaussian_blur_sigma: [1.0, 3.0]
+  motion_blur_px: [5, 15]
+  noise_sigma: [5, 20]
+  jpeg_quality: [20, 50]
+  lowlight_p: 0.5
+  lowlight_gamma: [1.6, 2.5]
+  gfpgan_weight: 0.5
+  train_align_jitter: {px: 3, deg: 3}
+
+models:
+  gan1:
+    generator: UNetAttn
+    in_ch: 1
+    out_ch: 3
+    nf: 64
+    depth: 8
+    attn_res: 32
+    dropout: 0.5
+    params_m: 39.5
+    discriminator: PatchGAN 70x70 spectral norm
+    d_in_ch: 4
+    d_params_m: 2.8
+    d_output: [30, 30]
+  gan2:
+    generator: DeoccNet
+    mask_net_depth: 6
+    mask_nf: 32
+    gen_depth: 8
+    nf: 64
+    gated: true
+    params_m: 64.4
+    d_in_ch: 6
+  fusion_gate:
+    hidden: 256
+    dropout: 0.3
+    modality_dropout: 0.15
+    input_dim: 1032            # 512 + 512 + 4 + 4
+    params: 396036
+  frozen:
+    restoration: GFPGANv1.4 (StyleGAN2 prior)
+    recognizer_eval: ArcFace w600k_r50 (buffalo_l), onnxruntime
+    recognizer_loss: FaceNet InceptionResnetV1 vggface2
+    perceptual: VGG16 ImageNet relu1_2..relu4_3
+    detector: YuNet 2023mar
+  embed_dim: 512
+  quality_dim: 4
+
+training:
+  seed: 42
+  gan1_finetune:
+    epochs: 200
+    batch_size: 4
+    lr_g: 1.0e-4               # 2.0e-4 when training from scratch
+    lr_d: 1.0e-4
+    lr_scratch: 2.0e-4
+    betas: [0.5, 0.999]
+    lr_decay_start: 100
+    ema_decay: 0.999
+    grad_clip: 10.0
+    amp: true
+    eval_every: 5
+    early_stop_patience: 8
+    sample_ids: 6
+  gan1_pretrain:
+    epochs: 8
+    batch_size: 8
+    lr: 2.0e-4
+  gan1_loss:
+    w_adv: 1.0
+    w_l1: 100.0
+    w_vgg: 10.0
+    w_id_max: 5.0
+    id_ramp_start: 0
+    id_ramp_end: 20
+    w_nce: 1.0
+    nce_tau: 0.07
+    nce_start_epoch: 20
+  gan2_train:
+    epochs: 100
+    batch_size: 8
+    lr_g: 2.0e-4
+    lr_d: 2.0e-4
+    lr_decay_start: 50
+    eval_every: 5
+    early_stop_patience: 6
+    sample_ids: 4
+    weak_cell_boost: 1.5
+    hard_id_weight: 2.0
+  gan2_loss:
+    w_adv: 1.0
+    w_l1: 100.0
+    l1_mask_weight: 5.0
+    w_vgg: 10.0
+    w_id_max: 5.0
+    id_ramp_start: 0
+    id_ramp_end: 15
+    w_nce: 1.0
+    nce_tau: 0.07
+    nce_start_epoch: 15
+    w_mask: 1.0
+  diffaug: {policy: "color,translation,cutout", p: 0.8}
+  fusion:
+    optimizer: AdamW
+    lr: 1.0e-3
+    weight_decay: 1.0e-3
+    batch_size: 64
+    epochs: 200
+    nce_tau: 0.05
+    early_stop_patience: 20
+    val_queries: 96
+    ship_gate_margin_queries: 2
+    quality_w_grid: [1, 2, 4, 8]
+    score_ws_grid: [0.3, 0.4, 0.5, 0.6, 0.7]
+  calibration:
+    t_min: 0.01
+    t_max: 1.0
+    far: 0.01
+  selection_score: val_rank1 + 0.001 * val_id_cos
+  anomaly:
+    d_gap: 0.85
+    train_val_gap: 0.35
+    val_drop: 0.10
+    out_std_min: 0.02
+
+serving:
+  stage_keys: [sketch_input, sketch_aligned, sketch_photo, cctv_input, cctv_enhanced, cctv_occlusion_mask, cctv_restored]
+  fusion_methods_in: [auto, fixed, quality, score, sketch_only, cctv_only]
+  regions: [eyes, brows, nose, mouth, jaw]
+  top_k_default: 3
+  mock: {model_version: mock-0.1, temperature: 0.05, threshold: 0.30}
+  ports: {backend: 8000, frontend: 5173, postgres: 5433}
+  latency_targets_ms: {pipeline_mean_real: 2000, api_identify_p95_real: 3000, api_identify_p95_mock: 1500}
+  reveal_max_ms: 4000
+  rocchio: {beta: 0.5, gamma: 0.25}
+
+acceptance:
+  oracle_rank1: 1.0
+  chance_rank1_val: 0.0114    # 1/88
+  chance_rank1_test: 0.01     # 1/100
+  detection_rate_min: 0.90
+  mask_iou_min: 0.70
+  max_train_val_gap: 0.35
+  bootstrap_resamples: 5000
+
+timeline:
+  start: 2026-10-31
+  demo: 2026-11-04
+  handover: "2026-11-03 18:00 IST"
+  last_training_start: "2026-11-04 11:00 IST"

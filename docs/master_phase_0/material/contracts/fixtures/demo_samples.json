@@ -1,0 +1,10 @@
+[
+  {
+    "id": "demo-01",
+    "title": "Subject 112, mask + blur",
+    "sketch_url": "/media/demo/f-112-01_sketch.png",
+    "cctv_url": "/media/demo/f-112-01_c4_mask_degraded.png",
+    "condition": "mask/degraded",
+    "expected_subject_code": "f-112-01"
+  }
+]

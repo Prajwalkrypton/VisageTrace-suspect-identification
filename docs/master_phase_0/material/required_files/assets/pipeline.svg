@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" font-family="ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <style>
+    .bg { fill: #09090b; }
+    .node { fill: #18181b; stroke: #3f3f46; stroke-width: 1; }
+    .label { fill: #fafafa; font-size: 13px; }
+    .sub { fill: #a1a1aa; font-size: 11px; }
+    .lane { fill: #71717a; font-size: 10px; letter-spacing: 0.12em; }
+    .wire { stroke: #3f3f46; stroke-width: 1.5; fill: none; }
+    .flow { stroke: #3b82f6; stroke-width: 1.5; fill: none; stroke-dasharray: 6 10; animation: flow 1.6s linear infinite; }
+    .flow.late { animation-delay: 0.5s; }
+    .pulse { fill: #3b82f6; opacity: 0; animation: pulse 3.2s ease-out infinite; }
+    .pulse.p2 { animation-delay: 0.4s; } .pulse.p3 { animation-delay: 0.8s; } .pulse.p4 { animation-delay: 1.2s; }
+    .pulse.p5 { animation-delay: 1.6s; } .pulse.p6 { animation-delay: 2.0s; }
+    .match { fill: #10b981; }
+    @keyframes flow { to { stroke-dashoffset: -32; } }
+    @keyframes pulse { 0% { opacity: 0; } 10% { opacity: 0.9; } 35% { opacity: 0; } 100% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .flow, .pulse { animation: none; } }
+  </style>
+  <rect class="bg" width="960" height="300" rx="10"/>
+
+  <text class="lane" x="24" y="44">SKETCH</text>
+  <text class="lane" x="24" y="194">CCTV</text>
+
+  <!-- wires -->
+  <path class="wire" d="M150 70 H190 M330 70 H370 M510 70 C560 70 560 150 600 150"/>
+  <path class="wire" d="M150 220 H190 M330 220 H370 M510 220 C560 220 560 150 600 150"/>
+  <path class="wire" d="M720 150 H760"/>
+  <path class="flow" d="M150 70 H190 M330 70 H370 M510 70 C560 70 560 150 600 150"/>
+  <path class="flow late" d="M150 220 H190 M330 220 H370 M510 220 C560 220 560 150 600 150"/>
+  <path class="flow" d="M720 150 H760"/>
+
+  <!-- sketch lane -->
+  <rect class="node" x="24" y="50" width="126" height="44" rx="6"/>
+  <text class="label" x="36" y="70">Forensic sketch</text><text class="sub" x="36" y="85">aligned 256x256</text>
+  <rect class="node" x="190" y="50" width="140" height="44" rx="6"/>
+  <text class="label" x="202" y="70">GAN 1.0</text><text class="sub" x="202" y="85">pix2pix + attention</text>
+  <rect class="node" x="370" y="50" width="140" height="44" rx="6"/>
+  <text class="label" x="382" y="70">ArcFace</text><text class="sub" x="382" y="85">e_s 512-d + quality</text>
+
+  <!-- cctv lane -->
+  <rect class="node" x="24" y="200" width="126" height="44" rx="6"/>
+  <text class="label" x="36" y="220">CCTV frame</text><text class="sub" x="36" y="235">blur, mask, glasses</text>
+  <rect class="node" x="190" y="200" width="140" height="44" rx="6"/>
+  <text class="label" x="202" y="220">GFPGAN + GAN 2.0</text><text class="sub" x="202" y="235">restore, de-occlude</text>
+  <rect class="node" x="370" y="200" width="140" height="44" rx="6"/>
+  <text class="label" x="382" y="220">ArcFace</text><text class="sub" x="382" y="235">e_c 512-d + quality</text>
+
+  <!-- fusion + search -->
+  <rect class="node" x="600" y="128" width="120" height="44" rx="6"/>
+  <text class="label" x="612" y="148">Gated fusion</text><text class="sub" x="612" y="163">per-dimension gate</text>
+  <rect class="node" x="760" y="112" width="176" height="76" rx="6"/>
+  <text class="label" x="772" y="132">pgvector search</text>
+  <text class="sub" x="772" y="150">top 3, calibrated</text>
+  <circle class="match" cx="780" cy="170" r="5"/><text class="sub" x="790" y="174">#1  0.81</text>
+  <circle cx="850" cy="170" r="5" fill="#f59e0b"/><text class="sub" x="860" y="174">#2  0.11</text>
+
+  <!-- pulses -->
+  <circle class="pulse" cx="170" cy="70" r="4"/><circle class="pulse p2" cx="350" cy="70" r="4"/>
+  <circle class="pulse p3" cx="555" cy="110" r="4"/>
+  <circle class="pulse" cx="170" cy="220" r="4"/><circle class="pulse p2" cx="350" cy="220" r="4"/>
+  <circle class="pulse p4" cx="555" cy="190" r="4"/><circle class="pulse p5" cx="740" cy="150" r="4"/>
+  <circle class="pulse p6" cx="780" cy="170" r="7"/>
+
+  <text class="sub" x="24" y="284">VisageTrace: forensic sketch + CCTV -> suspect identification</text>
+</svg>

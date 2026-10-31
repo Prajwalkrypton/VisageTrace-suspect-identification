@@ -1,0 +1,27 @@
+[
+  {
+    "kind": "plot",
+    "name": "loss_generator.png",
+    "url": "/media/runs/20261102-0930_M2_sketch_finetune/plots/loss_generator.png"
+  },
+  {
+    "kind": "plot",
+    "name": "rank_train_vs_val.png",
+    "url": "/media/runs/20261102-0930_M2_sketch_finetune/plots/rank_train_vs_val.png"
+  },
+  {
+    "kind": "plot",
+    "name": "roc_latest.png",
+    "url": "/media/runs/20261102-0930_M2_sketch_finetune/plots/roc_latest.png"
+  },
+  {
+    "kind": "plot",
+    "name": "cmc_latest.png",
+    "url": "/media/runs/20261102-0930_M2_sketch_finetune/plots/cmc_latest.png"
+  },
+  {
+    "kind": "plot",
+    "name": "progress.gif",
+    "url": "/media/runs/20261102-0930_M2_sketch_finetune/plots/progress.gif"
+  }
+]

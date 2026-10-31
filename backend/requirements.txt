@@ -1,0 +1,13 @@
+fastapi
+uvicorn[standard]
+pydantic>=2
+pydantic-settings
+python-multipart
+psycopg[binary]>=3.1
+psycopg-pool
+pgvector
+numpy
+opencv-python-headless
+pillow
+httpx
+pytest

@@ -1,0 +1,22 @@
+# copy to repo root. Usage: docker compose up -d db
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: visagetrace-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-visage}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-visage}
+      POSTGRES_DB: ${POSTGRES_DB:-visagetrace}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-visage} -d ${POSTGRES_DB:-visagetrace}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  pgdata:

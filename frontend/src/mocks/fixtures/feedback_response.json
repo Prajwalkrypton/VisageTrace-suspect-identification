@@ -1,0 +1,75 @@
+{
+  "query_id": "3f2b6c1e-8a4d-4b1e-9c55-0d7e2a9b6f10",
+  "round": 1,
+  "results": [
+    {
+      "rank": 1,
+      "subject": {
+        "id": 112,
+        "subject_code": "f-112-01",
+        "display_name": "Subject 112",
+        "split": "test",
+        "photo_url": "/media/gallery/f-112-01",
+        "attributes": {
+          "sex": "f"
+        }
+      },
+      "cosine": 0.612,
+      "probability": 0.81,
+      "above_threshold": true,
+      "region_scores": {
+        "eyes": 0.82,
+        "brows": 0.74,
+        "nose": 0.69,
+        "mouth": 0.51,
+        "jaw": 0.66
+      }
+    },
+    {
+      "rank": 2,
+      "subject": {
+        "id": 87,
+        "subject_code": "f-087-01",
+        "display_name": "Subject 087",
+        "split": "test",
+        "photo_url": "/media/gallery/f-087-01",
+        "attributes": {
+          "sex": "f"
+        }
+      },
+      "cosine": 0.402,
+      "probability": 0.11,
+      "above_threshold": true,
+      "region_scores": {
+        "eyes": 0.61,
+        "brows": 0.58,
+        "nose": 0.55,
+        "mouth": 0.47,
+        "jaw": 0.52
+      }
+    },
+    {
+      "rank": 3,
+      "subject": {
+        "id": 140,
+        "subject_code": "m-140-01",
+        "display_name": "Subject 140",
+        "split": "test",
+        "photo_url": "/media/gallery/m-140-01",
+        "attributes": {
+          "sex": "f"
+        }
+      },
+      "cosine": 0.287,
+      "probability": 0.04,
+      "above_threshold": false,
+      "region_scores": {
+        "eyes": 0.44,
+        "brows": 0.49,
+        "nose": 0.41,
+        "mouth": 0.39,
+        "jaw": 0.45
+      }
+    }
+  ]
+}
