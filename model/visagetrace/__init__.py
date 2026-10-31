@@ -1,1 +1,1 @@
-# visagetrace package — do not import torch here (backend imports this in mock mode)
+__version__ = "0.1.0"

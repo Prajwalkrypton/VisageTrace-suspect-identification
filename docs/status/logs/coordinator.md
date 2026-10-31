@@ -11,6 +11,8 @@ Appended by the agent at the end of every prompt (format in CLAUDE.md). Humans m
 | time (IST) | prompt | gate | who | key number or note |
 |---|---|---|---|---|
 | 2026-10-31 20:00 | M0-skeleton | PASS | Pranav | 5 root files identical (sha256), 22 dirs, 4 stub READMEs, RUNS.md, manifest.json, contracts copied |
+| 2026-10-31 21:00 | M0-contracts | PASS | Pranav | check_structure 59/59, check_spec_consistency 155/155; pyproject.toml + requirements-model.txt added |
+| 2026-10-31 22:00 | MP0.3 status board and handover | PASS | Pranav | check_structure 61/61 with --db; db schema applied; git status clean |
 
 ## Daily updates
 

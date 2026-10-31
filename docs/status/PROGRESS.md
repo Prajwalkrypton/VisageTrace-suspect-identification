@@ -10,9 +10,9 @@ Start date: Sat 31 Oct 2026. Demo: Wed 4 Nov 2026.
 
 | prompt | status | date | note |
 |---|---|---|---|
-| MP0.1 root files and skeleton | todo | | |
-| MP0.2 contracts and mock mode | todo | | |
-| MP0.3 status board and handover | todo | | |
+| MP0.1 root files and skeleton | PASS | 2026-10-31 | check_structure 59/59 |
+| MP0.2 contracts and mock mode | PASS | 2026-10-31 | check_structure 59/59, check_spec_consistency 155/155 |
+| MP0.3 status board and handover | PASS | 2026-10-31 | check_structure 61/61 with --db; git clean confirmed |
 | MP0.4 gate review + first push | todo | | |
 
 ## Model (Pranav)
