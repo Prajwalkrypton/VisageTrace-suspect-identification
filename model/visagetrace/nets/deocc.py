@@ -1,0 +1,25 @@
+"""
+DeoccNet: GAN 2.0 generator. Mask U-Net + gated U-Net.
+"""
+
+import torch
+import torch.nn as nn
+
+from visagetrace.nets.unet_attn import UNetAttn
+
+
+class DeoccNet(nn.Module):
+    """Returns (restored_image in [-1,1], mask_logits)."""
+
+    def __init__(self, nf=64, mask_nf=32, depth=8, mask_depth=6, size=256, attn_res=32):
+        super().__init__()
+        self.mask_net = UNetAttn(in_ch=3, out_ch=1, nf=mask_nf, depth=mask_depth, size=size, attn_res=0,
+                                 dropout=0.0)
+        self.mask_net.final[-1] = nn.Identity()
+        self.gen = UNetAttn(in_ch=4, out_ch=3, nf=nf, depth=depth, size=size, attn_res=attn_res, gated=True)
+
+    def forward(self, x):
+        mask_logits = self.mask_net(x)
+        m = torch.sigmoid(mask_logits)
+        out = self.gen(torch.cat([x, m], dim=1))
+        return out, mask_logits

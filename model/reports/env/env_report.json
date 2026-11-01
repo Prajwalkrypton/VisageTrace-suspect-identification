@@ -1,0 +1,135 @@
+{
+  "python": "3.11.9",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "python_3.10_to_3.12": {
+    "pass": true,
+    "info": "3.11.9"
+  },
+  "import numpy": {
+    "pass": true,
+    "info": "2.4.6"
+  },
+  "import cv2": {
+    "pass": true,
+    "info": "5.0.0"
+  },
+  "import PIL": {
+    "pass": true,
+    "info": "13.0.0"
+  },
+  "import scipy": {
+    "pass": true,
+    "info": "1.17.1"
+  },
+  "import sklearn": {
+    "pass": true,
+    "info": "1.9.1"
+  },
+  "import skimage": {
+    "pass": true,
+    "info": "0.26.0"
+  },
+  "import pandas": {
+    "pass": true,
+    "info": "3.1.0"
+  },
+  "import matplotlib": {
+    "pass": true,
+    "info": "3.11.2"
+  },
+  "import yaml": {
+    "pass": true,
+    "info": "6.0.3"
+  },
+  "import tqdm": {
+    "pass": true,
+    "info": "4.70.1"
+  },
+  "import tensorboard": {
+    "pass": true,
+    "info": "2.21.0a20251023"
+  },
+  "import onnxruntime": {
+    "pass": true,
+    "info": "1.31.1"
+  },
+  "import lpips": {
+    "pass": true,
+    "info": ""
+  },
+  "import torchmetrics": {
+    "pass": true,
+    "info": "1.9.0"
+  },
+  "import facexlib": {
+    "pass": true,
+    "info": "0.3.0"
+  },
+  "import basicsr": {
+    "pass": true,
+    "info": "1.4.2"
+  },
+  "import gfpgan": {
+    "pass": true,
+    "info": ""
+  },
+  "import facenet_pytorch": {
+    "pass": true,
+    "info": ""
+  },
+  "import psycopg": {
+    "pass": true,
+    "info": "3.3.6"
+  },
+  "import pgvector": {
+    "pass": true,
+    "info": ""
+  },
+  "torch": {
+    "pass": true,
+    "info": "2.11.0+cu128"
+  },
+  "cuda_available": {
+    "pass": true,
+    "info": "12.8"
+  },
+  "gpu": {
+    "pass": true,
+    "info": "NVIDIA GeForce RTX 4050 Laptop GPU 6.4 GB sm_89"
+  },
+  "vram_total_gb": 6.438780928,
+  "fp16_amp": {
+    "pass": true,
+    "info": "bf16_supported=True"
+  },
+  "fp16_matmul_tflops": {
+    "pass": true,
+    "info": "5.0"
+  },
+  "onnxruntime_cuda_provider": {
+    "pass": true,
+    "info": "TensorrtExecutionProvider,CUDAExecutionProvider,CPUExecutionProvider"
+  },
+  "unet_probe": {
+    "1": {
+      "peak_gb": 0.933837312,
+      "img_per_s": 5.992768621314479
+    },
+    "2": {
+      "peak_gb": 1.053465088,
+      "img_per_s": 13.210011039039777
+    },
+    "4": {
+      "peak_gb": 1.280139264,
+      "img_per_s": 28.48166515350396
+    },
+    "8": {
+      "peak_gb": 1.73033472,
+      "img_per_s": 45.91302444083817
+    }
+  },
+  "recommended_batch_gan1": {
+    "pass": true,
+    "info": "8"
+  }
+}

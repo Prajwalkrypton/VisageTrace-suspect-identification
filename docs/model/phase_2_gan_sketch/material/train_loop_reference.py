@@ -82,8 +82,10 @@ def train_one_epoch(epoch, G, D, loader, opt_g, opt_d, scaler, ema, cfg: LossCfg
             wmap = None if occ is None else 1.0 + (cfg.l1_mask_weight - 1.0) * occ
             g_l1 = weighted_l1(fake.float(), target, wmap)
             g_vgg = vgg(fake.float(), target) if (vgg is not None and cfg.w_vgg > 0) else torch.zeros((), device=device)
-            g_mask = (bce_dice_loss(mask_logits.float(), occ) if (mask_logits is not None and occ is not None and cfg.w_mask > 0)
-                      else torch.zeros((), device=device))
+        # Mask BCE+Dice computed in fp32: its gradients are small (~1% of L1) and underflow in fp16
+        # under the AMP scale that is optimised for the dominant reconstruction loss.
+        g_mask = (bce_dice_loss(mask_logits.float(), occ.float()) if (mask_logits is not None and occ is not None and cfg.w_mask > 0)
+                  else torch.zeros((), device=device))
         g_id = torch.zeros((), device=device); g_nce = torch.zeros((), device=device)
         if w_id > 0 or w_nce > 0:
             e_fake = embedder(fake.float())
