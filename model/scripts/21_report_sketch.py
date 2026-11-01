@@ -513,7 +513,13 @@ def main():
     all_epochs = all_sample_epochs_secondary + all_sample_epochs_primary
 
     first_epoch_sample = all_epochs[0] if all_epochs else best_epoch
-    mid_epoch_sample = all_epochs[len(all_epochs) // 2] if all_epochs else best_epoch
+    # prefer the midpoint of the secondary run so it differs from best
+    if all_sample_epochs_secondary:
+        mid_epoch_sample = all_sample_epochs_secondary[len(all_sample_epochs_secondary) // 2]
+    elif all_epochs:
+        mid_epoch_sample = all_epochs[len(all_epochs) // 2]
+    else:
+        mid_epoch_sample = best_epoch
 
     # copy the three sample images
     def _find_and_copy(ep: int, name: str) -> bool:
