@@ -30,7 +30,7 @@ Start date: Sat 31 Oct 2026. Demo: Wed 4 Nov 2026.
 | M1.5 pseudo-sketch pretrain set (optional) | todo | | |
 | M2.1 GAN 1.0 trainer + smoke test | PASS | 2026-11-02 | train_id_cos=0.741 (G), g_l1 -65%, VRAM 3.811 GB @batch8, interrupt STOP-file PASS |
 | M2.2 GAN 1.0 pretrain (optional) | todo | | |
-| M2.3 GAN 1.0 fine-tune | todo | | |
+| M2.3 GAN 1.0 fine-tune | FAIL | 2026-11-02 | val_rank1=0.917=raw_sketch (tied, not strictly beats); best_epoch=89 resume run, gap=0.000, LPIPS 0.230 |
 | M2.4 GAN 1.0 report | todo | | |
 | M3.1 GAN 2.0 trainer + smoke test | todo | | |
 | M3.2 GAN 2.0 train | todo | | |

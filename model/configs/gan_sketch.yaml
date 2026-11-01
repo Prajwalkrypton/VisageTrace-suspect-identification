@@ -16,7 +16,7 @@ pretrain:
 
 finetune:
   batch_size: 8       # verified: 3.811 GB peak at batch=8 (limit 5.474 GB = 85% of 6.44 GB)
-  lr: 1.0e-4
+  lr: 2.0e-4          # from scratch (no pretrain ckpt); use 1e-4 when resuming from pretrain
   max_epochs: 200
   lr_decay_start: 100
   log_every: 10
@@ -24,7 +24,7 @@ finetune:
 
 eval:
   every_epochs: 5
-  early_stop_patience: 8   # in eval counts (not epochs)
+  early_stop_patience: 16  # increased from 8 — first run stopped at epoch 84, before LR decay at epoch 100
   embed_batch: 16
 
 loss:

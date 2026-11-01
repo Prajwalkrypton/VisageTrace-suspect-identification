@@ -6,3 +6,5 @@
 | 20261101-2333_M2_overfit | M2 | 9 | 0.000 | 0.000 | 0.523 | stage=finetune ids=8 |
 | 20261102-0001_M2_overfit_g | M2 | 39 | 0.833 | 1.000 | 0.995 | stage=finetune ids=8 |
 | 20261102-0014_M2_batch8_probe | M2 | 1 | 0.000 | 0.000 | 0.514 | stage=finetune ids=16 |
+| 20261102-0029_M2_finetune | M2 | 44 | 0.917 | 1.000 | 0.997 | stage=finetune ids=76 |
+| 20261102-0110_M2_finetune_resume | M2 | 89 | 0.917 | 1.000 | 0.998 | stage=finetune ids=76 |

@@ -5,6 +5,7 @@ Format: `D-<n> | date | who | decision | reason | affects`.
 
 | id | date | who | decision | reason | affects |
 |---|---|---|---|---|---|
+| D-11 | 2026-11-02 | Pranav | GAN 1.0 early_stop_patience increased 8 → 16 evals | patience=8 fired at epoch 84, before LR decay at epoch 100; run never saw the decay phase | model: configs/gan_sketch.yaml, run 20261102-0029_M2_finetune/anomalies.md |
 | D-10 | 2026-11-01 | Pranav | gfpgan wrapper reads det confidence from a flat det_faces array, not det_faces[0][4] | facexlib 0.3 with only_center_face=True stores det_faces as a 1-D [x1,y1,x2,y2,score] (shape (5,)); the wrapper's len(dets[0]) indexed a scalar and crashed. Handle both 1-D and 2-D layouts, API unchanged. | model: visagetrace/restore/gfpgan.py |
 | D-9 | 2026-11-01 | Pranav | Canonical key preserves f1/m1 subset prefix; maps F2→f, M2→m | Spec regex (?i)([fm])\d? collapses f1-005 and f-005 to the same key — 44 collisions on the 188-person CUHK subset. Three-branch regex (F2→f, f1→f1, f→f) yields 188 unique keys with 0 orphans. | model: 03_dataset_intake.py, inventory.csv |
 | D-8 | 2026-11-01 | Pranav | DeoccNet.forward() detaches sigmoid(mask_logits) before passing to gen | adv/L1/id/NCE gradients flowing back through the mask sigmoid suppressed the mask signal under AMP; clean separation fixes convergence (mask IoU 0.65→0.78 in toy test) | model |
