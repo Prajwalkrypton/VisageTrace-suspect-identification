@@ -1,69 +1,48 @@
-# GAN 1.0: sketch -> photo. Target location: model/configs/gan_sketch.yaml
-# Every value here is logged into model/runs/<run_id>/config.yaml.
-
 seed: 42
-data:
-  pairs_csv: ../dataset/processed/pairs.csv
-  splits: ../dataset/splits/splits.json
-  template: ../dataset/processed/canonical_template.json
-  image_size: 256
-  augment:
-    hflip: 0.5                 # applied to sketch and photo together
-    affine_deg: 5
-    affine_scale: 0.04
-    sketch_contrast: [0.8, 1.25]
-    sketch_stroke_morph_p: 0.3 # random erode/dilate of strokes (1px)
-    sketch_paper_noise_std: 0.03
 
 model:
-  in_ch: 1
-  out_ch: 3
   nf: 64
   depth: 8
   attn_res: 32
   dropout: 0.5
-  d_nf: 64
+  gated: false
+
+pretrain:
+  batch_size: 8
+  lr: 2.0e-4
+  max_epochs: 200
+  lr_decay_start: 100
+  log_every: 20
+
+finetune:
+  batch_size: 4       # 85% VRAM target; increase to 8 if smoke run stays under 5.5 GB
+  lr: 1.0e-4
+  max_epochs: 200
+  lr_decay_start: 100
+  log_every: 10
+  init_from: null     # path to best_ema.pth from a pretrain run, or null
+
+eval:
+  every_epochs: 5
+  early_stop_patience: 8   # in eval counts (not epochs)
+  embed_batch: 16
 
 loss:
-  adv: lsgan
   w_adv: 1.0
   w_l1: 100.0
+  l1_mask_weight: 1.0      # not used for GAN 1.0 (no occ mask)
   w_vgg: 10.0
-  w_id_max: 5.0                # linear ramp 0 -> 5.0 between id_ramp_start and id_ramp_end (fine-tune only)
+  w_id_max: 5.0
   id_ramp_start: 0
   id_ramp_end: 20
   w_nce: 1.0
   nce_tau: 0.07
-  nce_start_epoch: 20          # InfoNCE switches on once identity ramp has finished
-
-diffaug:
-  policy: color,translation,cutout
-  p: 0.8                       # raise to 1.0 if anomaly A2 (D dominates) fires
-
-pretrain:                      # optional stage on CelebAMask-HQ pseudo-sketches (Phase 2.2)
-  enabled: false
-  pairs_csv: ../dataset/external/celeba_pseudo/pairs.csv
-  epochs: 8
-  batch_size: 8                # take the measured value from model/reports/env/env_report.json
-  lr: 2.0e-4
-  id_loss: false               # no identity labels needed for pretraining
-
-finetune:
-  init_from: null              # path to pretrain EMA checkpoint, or null to start from scratch
-  epochs: 200
-  batch_size: 4
-  lr_g: 1.0e-4                 # 2.0e-4 when training from scratch
-  lr_d: 1.0e-4
-  betas: [0.5, 0.999]
-  lr_decay_start: 100          # linear decay to 0 from here to the last epoch
-  amp: true
-  ema_decay: 0.999
+  nce_start_epoch: 20
+  w_mask: 0.0              # GAN 1.0 has no mask head
+  diffaug_policy: "color,translation,cutout"
+  diffaug_p: 0.8
   grad_clip: 10.0
 
-eval:
-  every_epochs: 5
-  train_probe_ids: 12          # fixed subset of train identities evaluated like val, for the gap plot
-  sample_ids: 6                # fixed val ids rendered into samples/epoch_XXXX.png every eval
-  select_metric: val_rank1     # tie-break: val_id_cos
-  early_stop_patience: 8       # in evals (8 evals x 5 epochs = 40 epochs)
-  gallery: train_val           # val probes searched against all 88 train+val photos
+data:
+  augment: true
+  num_workers: 0           # 0 is safe on Windows; increase if I/O is the bottleneck

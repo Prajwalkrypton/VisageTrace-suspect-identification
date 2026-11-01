@@ -60,6 +60,8 @@ class MetricLogger:
 
     def _write(self, kind):
         rows = self.rows[kind]
+        if not rows:
+            return
         keys = []
         for r in rows:
             for k in r:

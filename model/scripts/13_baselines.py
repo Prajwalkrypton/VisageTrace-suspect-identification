@@ -456,9 +456,11 @@ def main() -> int:
     sk_r1 = sk_res_val["rank1"] if sk_res_val else 0.0
     sk_r3 = sk_res_val["rank3"] if sk_res_val else 0.0
     sk_auc = sk_res_val["auc"] if sk_res_val else 0.0
+    sk_tar = sk_res_val["tar@far0.01"] if sk_res_val else 0.0
     raw_r1 = raw_res_val["rank1"] if raw_res_val else 0.0
     raw_r3 = raw_res_val["rank3"] if raw_res_val else 0.0
     raw_auc = raw_res_val["auc"] if raw_res_val else 0.0
+    raw_tar = raw_res_val["tar@far0.01"] if raw_res_val else 0.0
     raw_det_avg = sum(raw_det_val.values()) / max(len(raw_det_val), 1) if raw_det_val else 0.0
 
     md = [
@@ -469,8 +471,8 @@ def main() -> int:
         "| System | Rank-1 | Rank-3 | AUC | TAR@FAR1% | Det rate |\n",
         "|---|---|---|---|---|---|\n",
         f"| oracle_photo | {oracle_res['rank1']:.3f} | {oracle_res['rank3']:.3f} | {oracle_res['auc']:.3f} | {oracle_res['tar@far0.01']:.3f} | 1.000 |\n",
-        f"| raw_sketch | {sk_r1:.3f} | {sk_r3:.3f} | {sk_auc:.3f} | {sk_res_val['tar@far0.01']:.3f if sk_res_val else 0.0:.3f} | 1.000 |\n",
-        f"| raw_cctv | {raw_r1:.3f} | {raw_r3:.3f} | {raw_auc:.3f} | {raw_res_val['tar@far0.01']:.3f if raw_res_val else 0.0:.3f} | {raw_det_avg:.3f} |\n",
+        f"| raw_sketch | {sk_r1:.3f} | {sk_r3:.3f} | {sk_auc:.3f} | {sk_tar:.3f} | 1.000 |\n",
+        f"| raw_cctv | {raw_r1:.3f} | {raw_r3:.3f} | {raw_auc:.3f} | {raw_tar:.3f} | {raw_det_avg:.3f} |\n",
         f"| gfpgan_cctv | {gfp_res_val['rank1']:.3f} | {gfp_res_val['rank3']:.3f} | {gfp_res_val['auc']:.3f} | {gfp_res_val['tar@far0.01']:.3f} | 1.000 |\n",
         "\n",
         "### Train probe reference (overfitting check)\n\n",

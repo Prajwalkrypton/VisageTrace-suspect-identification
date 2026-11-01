@@ -20,6 +20,7 @@ Appended by the agent at the end of every prompt (format in CLAUDE.md). Humans m
 | 2026-11-01 21:00 | M1.1 alignment + splits | PASS | Pranav | 188+188 aligned PNGs 256×256; eye-std 1.49 px (<2); splits 76/12/100 disjoint; f% diff max 4.0 pp; QC lowest-overlap inspected — strokes on features; no problem pairs |
 | 2026-11-01 22:00 | M1.2 synthetic CCTV | PASS | Pranav | 2112 images (76×16+12×8+100×8); input/occ_mask/target each 2112; no failures; balance 0 issues; preview inspected — masks on lower face, glasses on eyes; cctv_report.md written |
 | 2026-11-01 23:30 | M1.3 GFPGAN cache | PASS | Pranav | 2112/2112 cached; detection 100% all cells (train+val); eye-pos error 5.91 px (median 4.24); gfpgan_retinaface 2103 / yunet_restored 9 / none 0; 18.0 min GPU (RTX 4050) |
+| 2026-11-01 23:59 | M1.4 baselines | PASS | Pranav | oracle R1=1.000 PASS; raw_sketch=0.917; raw_cctv=0.943 (det 90%); gfpgan_cctv=0.865; B6 triggered on both/degraded+glasses/degraded (weight=0.5 already applied; < 48px bypass N/A); REPORT.md+summary.json+5 plots written |
 
 ## Daily updates
 

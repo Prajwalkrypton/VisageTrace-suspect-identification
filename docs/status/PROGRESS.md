@@ -26,7 +26,7 @@ Start date: Sat 31 Oct 2026. Demo: Wed 4 Nov 2026.
 | M1.1 alignment + splits | PASS | 2026-11-01 | 188+188 PNGs 256×256; eye-std 1.49 px; splits 76/12/100 disjoint; lowest-overlap QC inspected — strokes on features |
 | M1.2 synthetic CCTV | PASS | 2026-11-01 | 2112 images, input/occ_mask/target each 2112, no failures, 0 balance issues; masks+glasses on correct facial regions |
 | M1.3 GFPGAN cache + canonical unwarp | PASS | 2026-11-01 | 2112/2112 cached; det 100% all cells; eye-err 5.91 px; 2103 gfpgan_retinaface / 9 yunet_restored; 18.0 min GPU |
-| M1.4 baselines + recognizer choice | todo | | |
+| M1.4 baselines + recognizer choice | PASS | 2026-11-01 | oracle R1=1.000; raw_sketch=0.917; raw_cctv=0.943; gfpgan_cctv=0.865; B6 triggered both/degraded+glasses/degraded; weight=0.5 already applied |
 | M1.5 pseudo-sketch pretrain set (optional) | todo | | |
 | M2.1 GAN 1.0 trainer + smoke test | todo | | |
 | M2.2 GAN 1.0 pretrain (optional) | todo | | |
