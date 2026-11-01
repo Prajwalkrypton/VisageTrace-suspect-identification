@@ -13,14 +13,14 @@ Start date: Sat 31 Oct 2026. Demo: Wed 4 Nov 2026.
 | MP0.1 root files and skeleton | PASS | 2026-10-31 | check_structure 59/59 |
 | MP0.2 contracts and mock mode | PASS | 2026-10-31 | check_structure 59/59, check_spec_consistency 155/155 |
 | MP0.3 status board and handover | PASS | 2026-10-31 | check_structure 61/61 with --db; git clean confirmed |
-| MP0.4 gate review + first push | todo | | |
+| MP0.4 gate review + first push | PASS | 2026-10-31 | committed and pushed by Pranav |
 
 ## Model (Pranav)
 
 | prompt | status | date | note |
 |---|---|---|---|
-| M0.0 project induction | todo | | |
-| M0.1 environment | todo | | |
+| M0.0 project induction | PASS | 2026-10-31 | check_spec_consistency 155/155; PROJECT_UNDERSTANDING.md written; 0 mismatches |
+| M0.1 environment | PASS | 2026-11-01 | torch 2.11.0+cu128 CUDA True RTX4050; imports ok; CUDA+TensorRT providers; download PASS |
 | M0.2 package skeleton + material install | todo | | |
 | M0.3 dataset intake + EDA | todo | | |
 | M1.1 alignment + splits | todo | | |
