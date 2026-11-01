@@ -146,7 +146,9 @@ class DeoccNet(nn.Module):
 
     def forward(self, x):
         mask_logits = self.mask_net(x)
-        m = torch.sigmoid(mask_logits)
+        # Detach before gen: gen gradients (adv/L1/id/NCE) must not flow back into the
+        # mask head — only the explicit bce_dice supervision should train mask_net.
+        m = torch.sigmoid(mask_logits).detach()
         out = self.gen(torch.cat([x, m], dim=1))
         return out, mask_logits
 

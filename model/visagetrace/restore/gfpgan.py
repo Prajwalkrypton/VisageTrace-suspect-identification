@@ -49,8 +49,14 @@ class Restorer:
         if found and getattr(helper, "all_landmarks_5", None):
             lm = _order5(helper.all_landmarks_5[0])
             dets = getattr(helper, "det_faces", None)
-            if dets is not None and len(dets) and len(dets[0]) >= 5:
-                score = float(dets[0][4])
+            # facexlib 0.3 with only_center_face=True stores det_faces as a flat
+            # [x1,y1,x2,y2,score] array (shape (5,)); older/multi-face layouts store a
+            # list of such rows. Handle both so the confidence read never indexes a scalar.
+            if dets is not None and len(dets):
+                det = np.asarray(dets, np.float32)
+                row = det if det.ndim == 1 else det[0]
+                if row.shape[-1] >= 5:
+                    score = float(row[4])
         if out is None:
             out = bgr.copy()
         if out.shape[:2] != bgr.shape[:2]:

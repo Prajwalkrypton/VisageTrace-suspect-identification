@@ -21,11 +21,11 @@ Start date: Sat 31 Oct 2026. Demo: Wed 4 Nov 2026.
 |---|---|---|---|
 | M0.0 project induction | PASS | 2026-10-31 | check_spec_consistency 155/155; PROJECT_UNDERSTANDING.md written; 0 mismatches |
 | M0.1 environment | PASS | 2026-11-01 | torch 2.11.0+cu128 CUDA True RTX4050; imports ok; CUDA+TensorRT providers; download PASS |
-| M0.2 package skeleton + material install | todo | | |
-| M0.3 dataset intake + EDA | todo | | |
-| M1.1 alignment + splits | todo | | |
-| M1.2 synthetic CCTV | todo | | |
-| M1.3 GFPGAN cache + canonical unwarp | todo | | |
+| M0.2 package skeleton + material install | PASS | 2026-11-01 | 17 modules copied, 43/43 ref tests, 17/17 pytest, train_loop PASS; D-7 batch=8, D-8 mask-detach fix |
+| M0.3 dataset intake + EDA | PASS | 2026-11-01 | 188/188 pairs, 100% YuNet det, cos(own)=0.383 vs cos(other)=0.043; D-9 key fix |
+| M1.1 alignment + splits | PASS | 2026-11-01 | 188+188 PNGs 256×256; eye-std 1.49 px; splits 76/12/100 disjoint; lowest-overlap QC inspected — strokes on features |
+| M1.2 synthetic CCTV | PASS | 2026-11-01 | 2112 images, input/occ_mask/target each 2112, no failures, 0 balance issues; masks+glasses on correct facial regions |
+| M1.3 GFPGAN cache + canonical unwarp | PASS | 2026-11-01 | 2112/2112 cached; det 100% all cells; eye-err 5.91 px; 2103 gfpgan_retinaface / 9 yunet_restored; 18.0 min GPU |
 | M1.4 baselines + recognizer choice | todo | | |
 | M1.5 pseudo-sketch pretrain set (optional) | todo | | |
 | M2.1 GAN 1.0 trainer + smoke test | todo | | |

@@ -1,0 +1,21 @@
+{
+  "counts": {
+    "photos": 188,
+    "sketches": 188,
+    "pairs": 188,
+    "female": 54,
+    "male": 134
+  },
+  "yunet": {
+    "photo_det_rate": 1.0,
+    "sketch_det_rate": 1.0
+  },
+  "arcface": {
+    "n_photos_embedded": 188,
+    "n_sketches_embedded": 188,
+    "n_sketches_skipped": 0,
+    "mean_own_cos": 0.3832,
+    "mean_other_cos": 0.0428,
+    "mean_photo_photo_cos": 0.0971
+  }
+}
