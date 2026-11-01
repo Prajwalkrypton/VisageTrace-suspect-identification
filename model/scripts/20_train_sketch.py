@@ -42,6 +42,11 @@ def _parse():
                    help="Path to last.pth checkpoint to resume an interrupted run.")
     p.add_argument("--eval-every", type=int, default=None,
                    help="Override cfg.eval.every_epochs (evals per this many epochs).")
+    p.add_argument("--no-aug", action="store_true",
+                   help="Disable data augmentation (for overfit sanity checks).")
+    p.add_argument("--eval-on-g", action="store_true",
+                   help="Evaluate live G instead of EMA (for short overfit runs "
+                        "where EMA has not converged).")
     return p.parse_args()
 
 
@@ -59,6 +64,8 @@ def main():
 
     if args.eval_every is not None:
         cfg["eval"]["every_epochs"] = args.eval_every
+    if args.no_aug:
+        cfg["data"]["augment"] = False
 
     # Delayed import so that MODEL_MODE=mock can import this file without torch.
     from visagetrace.train.train_sketch import train_sketch
@@ -70,6 +77,7 @@ def main():
         max_epochs=args.max_epochs,
         limit_ids=args.limit_ids,
         resume_ckpt=args.resume,
+        eval_on_g=args.eval_on_g,
     )
     print(f"\nRun complete -> {run_dir}")
 

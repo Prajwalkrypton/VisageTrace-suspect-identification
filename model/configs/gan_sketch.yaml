@@ -15,7 +15,7 @@ pretrain:
   log_every: 20
 
 finetune:
-  batch_size: 4       # 85% VRAM target; increase to 8 if smoke run stays under 5.5 GB
+  batch_size: 8       # verified: 3.811 GB peak at batch=8 (limit 5.474 GB = 85% of 6.44 GB)
   lr: 1.0e-4
   max_epochs: 200
   lr_decay_start: 100

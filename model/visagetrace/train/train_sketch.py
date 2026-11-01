@@ -163,6 +163,7 @@ def train_sketch(
     max_epochs: int | None = None,
     limit_ids: int | None = None,
     resume_ckpt: str | None = None,
+    eval_on_g: bool = False,
 ) -> str:
     """
     Train GAN 1.0.  Returns the path to the run directory.
@@ -221,104 +222,117 @@ def train_sketch(
                                         augment=False, limit_ids=train_probe_n)
     train_probes = _build_probes(train_probe_ds)
 
-    # ---- ArcFace + gallery
-    template = json.loads((paths.PROCESSED / "canonical_template.json").read_text())
-    arcface = ArcFaceONNX(paths.ARCFACE, arcface_matrix=template["arcface_112_matrix"])
-    pairs_df = _load_pairs_df(pairs_file)
-
-    gallery_keys = train_keys_all + val_keys
-    gallery_emb, gallery_ids = _build_gallery(arcface, gallery_keys, pairs_df)
-    embed_fn = lambda imgs: arcface.embed_canonical(imgs, flip_tta=True)
-
-    # ---- models
-    G = UNetAttn(1, 3, mc["nf"], mc["depth"], mc["attn_res"],
-                 dropout=mc["dropout"], gated=mc.get("gated", False)).to(device)
-    init_weights(G)
-    D = PatchDiscriminator(in_ch=4, nf=mc.get("d_nf", 64)).to(device)
-    init_weights(D)
-
-    if stage == "finetune" and sc.get("init_from"):
-        ckpt = torch.load(sc["init_from"], map_location="cpu", weights_only=False)
-        G.load_state_dict(ckpt["G_ema"])
-        print(f"[train_sketch] loaded pretrain EMA from {sc['init_from']}")
-
-    ema = EMA(G, decay=0.999)
-
-    # ---- optimisers + LR schedule (linear decay to 0 from lr_decay_start)
-    opt_g = torch.optim.Adam(G.parameters(), lr=lr, betas=(0.5, 0.999))
-    opt_d = torch.optim.Adam(D.parameters(), lr=lr, betas=(0.5, 0.999))
-
-    def _lr_lambda(epoch: int) -> float:
-        if epoch < lr_decay_start:
-            return 1.0
-        denom = max(1, n_epochs - lr_decay_start)
-        return max(0.0, 1.0 - (epoch - lr_decay_start) / denom)
-
-    sched_g = torch.optim.lr_scheduler.LambdaLR(opt_g, _lr_lambda)
-    sched_d = torch.optim.lr_scheduler.LambdaLR(opt_d, _lr_lambda)
-    scaler = torch.amp.GradScaler("cuda", enabled=(device.type == "cuda"))
-
-    # ---- frozen loss networks
-    vgg = VGGPerceptual().to(device).eval()
-    facenet = FaceNetEmbedder(template["facenet_box"], device=str(device))
-    bank = _build_facenet_bank(facenet, train_keys_all, pairs_df, device)
-
-    import lpips as lpips_lib
-    lpips_fn = lpips_lib.LPIPS(net="alex").eval().to(device)
-    for p in lpips_fn.parameters():
-        p.requires_grad_(False)
-
-    # ---- loss config dataclass
-    loss_cfg = LossCfg(
-        w_adv=lc["w_adv"], w_l1=lc["w_l1"], l1_mask_weight=lc.get("l1_mask_weight", 1.0),
-        w_vgg=lc["w_vgg"], w_id_max=lc["w_id_max"],
-        id_ramp_start=lc["id_ramp_start"], id_ramp_end=lc["id_ramp_end"],
-        w_nce=lc["w_nce"], nce_tau=lc["nce_tau"], nce_start_epoch=lc["nce_start_epoch"],
-        w_mask=lc.get("w_mask", 0.0),
-        diffaug_policy=lc["diffaug_policy"], diffaug_p=lc["diffaug_p"],
-        grad_clip=lc["grad_clip"],
-    )
-
-    # ---- resume
-    start_epoch = 0
-    global_step = 0
-    if resume_ckpt:
-        state = torch.load(resume_ckpt, map_location=device, weights_only=False)
-        G.load_state_dict(state["G"])
-        D.load_state_dict(state["D"])
-        ema.shadow.load_state_dict(state["G_ema"])
-        opt_g.load_state_dict(state["opt_g"])
-        opt_d.load_state_dict(state["opt_d"])
-        scaler.load_state_dict(state["scaler"])
-        sched_g.load_state_dict(state["sched_g"])
-        sched_d.load_state_dict(state["sched_d"])
-        start_epoch = state["epoch"] + 1
-        global_step = state["step"]
-        print(f"[train_sketch] resumed from epoch {state['epoch']} (step {global_step})")
-
-    # ---- early stopping + best tracker
-    early_stop = EarlyStopping(patience=ec["early_stop_patience"], mode="max")
-    best: dict[str, Any] = {"epoch": -1, "val_rank1": 0.0, "val_rank3": 0.0,
-                             "val_id_cos": 0.0, "val_auc": 0.0, "score": 0.0}
-    fixed_probes = val_probes[:6]
-
-    params_G = count_params(G)
-    params_D = count_params(D)
-    print(
-        f"[{run_dir.run_id}]  G={params_G / 1e6:.1f}M  D={params_D / 1e6:.1f}M  "
-        f"stage={stage}  epochs={n_epochs}  batch={batch_size}  "
-        f"train_ids={len(train_keys_used)}  device={device}"
-    )
-
-    if torch.cuda.is_available():
-        torch.cuda.reset_peak_memory_stats()
-
+    # ---- sentinels: safe defaults in case KeyboardInterrupt fires during setup
+    params_G = 0
+    params_D = 0
     stopped_by_user = False
     epoch_times: list[float] = []
-    epoch = start_epoch - 1   # safe default if loop body never executes
+    epoch = -1   # updated when loop executes
+    best: dict[str, Any] = {"epoch": -1, "val_rank1": 0.0, "val_rank3": 0.0,
+                             "val_id_cos": 0.0, "val_auc": 0.0, "score": 0.0}
 
     try:
+        # ---- ArcFace + gallery
+        template = json.loads((paths.PROCESSED / "canonical_template.json").read_text())
+        arcface = ArcFaceONNX(paths.ARCFACE, arcface_matrix=template["arcface_112_matrix"])
+        pairs_df = _load_pairs_df(pairs_file)
+
+        gallery_keys = train_keys_all + val_keys
+        gallery_emb, gallery_ids = _build_gallery(arcface, gallery_keys, pairs_df)
+        embed_fn = lambda imgs: arcface.embed_canonical(imgs, flip_tta=True)
+
+        # ---- models
+        G = UNetAttn(1, 3, mc["nf"], mc["depth"], mc["attn_res"],
+                     dropout=mc["dropout"], gated=mc.get("gated", False)).to(device)
+        init_weights(G)
+        D = PatchDiscriminator(in_ch=4, nf=mc.get("d_nf", 64)).to(device)
+        init_weights(D)
+
+        if stage == "finetune" and sc.get("init_from"):
+            ckpt = torch.load(sc["init_from"], map_location="cpu", weights_only=False)
+            G.load_state_dict(ckpt["G_ema"])
+            print(f"[train_sketch] loaded pretrain EMA from {sc['init_from']}")
+
+        ema = EMA(G, decay=0.999)
+
+        # ---- optimisers + LR schedule (linear decay to 0 from lr_decay_start)
+        opt_g = torch.optim.Adam(G.parameters(), lr=lr, betas=(0.5, 0.999))
+        opt_d = torch.optim.Adam(D.parameters(), lr=lr, betas=(0.5, 0.999))
+
+        def _lr_lambda(epoch: int) -> float:
+            if epoch < lr_decay_start:
+                return 1.0
+            denom = max(1, n_epochs - lr_decay_start)
+            return max(0.0, 1.0 - (epoch - lr_decay_start) / denom)
+
+        sched_g = torch.optim.lr_scheduler.LambdaLR(opt_g, _lr_lambda)
+        sched_d = torch.optim.lr_scheduler.LambdaLR(opt_d, _lr_lambda)
+        scaler = torch.amp.GradScaler("cuda", enabled=(device.type == "cuda"))
+
+        # ---- frozen loss networks
+        vgg = VGGPerceptual().to(device).eval()
+        facenet = FaceNetEmbedder(template["facenet_box"], device=str(device))
+        bank = _build_facenet_bank(facenet, train_keys_all, pairs_df, device)
+
+        import lpips as lpips_lib
+        lpips_fn = lpips_lib.LPIPS(net="alex").eval().to(device)
+        for p in lpips_fn.parameters():
+            p.requires_grad_(False)
+
+        # ---- loss config dataclass
+        loss_cfg = LossCfg(
+            w_adv=lc["w_adv"], w_l1=lc["w_l1"], l1_mask_weight=lc.get("l1_mask_weight", 1.0),
+            w_vgg=lc["w_vgg"], w_id_max=lc["w_id_max"],
+            id_ramp_start=lc["id_ramp_start"], id_ramp_end=lc["id_ramp_end"],
+            w_nce=lc["w_nce"], nce_tau=lc["nce_tau"], nce_start_epoch=lc["nce_start_epoch"],
+            w_mask=lc.get("w_mask", 0.0),
+            diffaug_policy=lc["diffaug_policy"], diffaug_p=lc["diffaug_p"],
+            grad_clip=lc["grad_clip"],
+        )
+
+        # ---- resume
+        start_epoch = 0
+        global_step = 0
+        if resume_ckpt:
+            state = torch.load(resume_ckpt, map_location=device, weights_only=False)
+            G.load_state_dict(state["G"])
+            D.load_state_dict(state["D"])
+            ema.shadow.load_state_dict(state["G_ema"])
+            opt_g.load_state_dict(state["opt_g"])
+            opt_d.load_state_dict(state["opt_d"])
+            scaler.load_state_dict(state["scaler"])
+            sched_g.load_state_dict(state["sched_g"])
+            sched_d.load_state_dict(state["sched_d"])
+            start_epoch = state["epoch"] + 1
+            global_step = state["step"]
+            print(f"[train_sketch] resumed from epoch {state['epoch']} (step {global_step})")
+
+        # ---- early stopping + best tracker
+        early_stop = EarlyStopping(patience=ec["early_stop_patience"], mode="max")
+        fixed_probes = val_probes[:6]
+
+        params_G = count_params(G)
+        params_D = count_params(D)
+        print(
+            f"[{run_dir.run_id}]  G={params_G / 1e6:.1f}M  D={params_D / 1e6:.1f}M  "
+            f"stage={stage}  epochs={n_epochs}  batch={batch_size}  "
+            f"train_ids={len(train_keys_used)}  device={device}"
+        )
+
+        if torch.cuda.is_available():
+            torch.cuda.reset_peak_memory_stats()
+
+        epoch = start_epoch - 1   # safe default if loop body never executes
+
         for epoch in range(start_epoch, n_epochs):
+            # Allow clean remote stops: create run_dir/STOP to trigger graceful exit.
+            stop_file = run_dir.root / "STOP"
+            if stop_file.exists():
+                stop_file.unlink()
+                stopped_by_user = True
+                print(f"\n[train_sketch] STOP file found at epoch {epoch}, stopping cleanly.")
+                break
+
             t0 = time.time()
 
             tqdm_epoch = _TqdmEpoch(train_loader, logger, epoch, n_epochs)
@@ -344,13 +358,14 @@ def train_sketch(
                 continue
 
             # ---- evaluation
-            ema.shadow.eval()
+            eval_model = G if eval_on_g else ema.shadow
+            eval_model.eval()
             val_flat, val_payload, _ = evaluate(
-                ema.shadow, val_probes, embed_fn, gallery_emb, gallery_ids,
+                eval_model, val_probes, embed_fn, gallery_emb, gallery_ids,
                 device, batch_size=ec.get("embed_batch", 16), lpips_fn=lpips_fn,
             )
             tr_flat, _, _ = evaluate(
-                ema.shadow, train_probes, embed_fn, gallery_emb, gallery_ids,
+                eval_model, train_probes, embed_fn, gallery_emb, gallery_ids,
                 device, batch_size=ec.get("embed_batch", 16), lpips_fn=None,
             )
 
@@ -377,7 +392,7 @@ def train_sketch(
                 print(f"  [ANOMALY {code}] {msg}")
 
             # sample grid: sketch | generated | target for 6 fixed val probes
-            _save_sample_grid(ema.shadow, fixed_probes, device,
+            _save_sample_grid(eval_model, fixed_probes, device,
                               run_dir.path("samples", f"epoch_{epoch:04d}.png"))
 
             render_run(run_dir.root)

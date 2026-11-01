@@ -28,7 +28,7 @@ Start date: Sat 31 Oct 2026. Demo: Wed 4 Nov 2026.
 | M1.3 GFPGAN cache + canonical unwarp | PASS | 2026-11-01 | 2112/2112 cached; det 100% all cells; eye-err 5.91 px; 2103 gfpgan_retinaface / 9 yunet_restored; 18.0 min GPU |
 | M1.4 baselines + recognizer choice | PASS | 2026-11-01 | oracle R1=1.000; raw_sketch=0.917; raw_cctv=0.943; gfpgan_cctv=0.865; B6 triggered both/degraded+glasses/degraded; weight=0.5 already applied |
 | M1.5 pseudo-sketch pretrain set (optional) | todo | | |
-| M2.1 GAN 1.0 trainer + smoke test | todo | | |
+| M2.1 GAN 1.0 trainer + smoke test | PASS | 2026-11-02 | train_id_cos=0.741 (G), g_l1 -65%, VRAM 3.811 GB @batch8, interrupt STOP-file PASS |
 | M2.2 GAN 1.0 pretrain (optional) | todo | | |
 | M2.3 GAN 1.0 fine-tune | todo | | |
 | M2.4 GAN 1.0 report | todo | | |
