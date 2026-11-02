@@ -46,15 +46,15 @@ Start date: Sat 31 Oct 2026. Demo: Wed 4 Nov 2026.
 
 | prompt | status | date | note |
 |---|---|---|---|
-| B0.1 project scaffold + config | todo | | |
-| B0.2 model adapter + media store | todo | | |
-| B1.1 db access layer | todo | | |
-| B1.2 identify endpoint | todo | | |
-| B1.3 queries, feedback, subjects | todo | | |
-| B1.4 runs, eval, demo, media | todo | | |
-| B2.1 errors, logging, limits | todo | | |
-| B2.2 test suite + perf | todo | | |
-| B2.3 handover | todo | | |
+| B0.1 project scaffold + config | PASS | 2026-11-02 | error map, request id, CORS tests green; DB-down path verified |
+| B0.2 model adapter + media store | PASS | 2026-11-02 | 7 stages, 422 no_face, media traversal 404; no torch import |
+| B1.1 db access layer | PASS | 2026-11-02 | search/feedback services + repos; 91% cov |
+| B1.2 identify endpoint | PASS | 2026-11-02 | all fusion methods; p50 1081 ms p95 1122 ms (20 seq); 5 parallel ok |
+| B1.3 queries, feedback, subjects | PASS | 2026-11-02 | history/detail match; feedback rounds; enrol searchable |
+| B1.4 runs, eval, demo, media | PASS | 2026-11-02 | runs/series/artifacts/demo vs ingested mock runs |
+| B2.1 errors, logging, limits | PASS | 2026-11-02 | 22 error-map/db-down/logging tests green |
+| B2.2 test suite + perf | PASS | 2026-11-02 | 56 passed, 91% cov; fixture keys match; openapi.json exported |
+| B2.3 handover | PASS | 2026-11-02 | README done; no torch import; db-down/restart verified live |
 
 ## Frontend (Prajwal)
 
