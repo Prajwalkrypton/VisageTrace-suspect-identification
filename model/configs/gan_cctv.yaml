@@ -36,7 +36,8 @@ diffaug:
 train:
   init_from: null
   epochs: 100
-  batch_size: 8                 # multiple of 8 keeps every batch perfectly cell-balanced; use measured max
+  batch_size: 8                 # measured VRAM peak 4.509 GB (70% of 6.44 GB, < 85% limit) on RTX 4050;
+                                # multiple of 8 keeps every batch perfectly cell-balanced
   lr_g: 2.0e-4
   lr_d: 2.0e-4
   betas: [0.5, 0.999]

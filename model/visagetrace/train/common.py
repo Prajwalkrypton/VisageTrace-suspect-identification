@@ -18,8 +18,10 @@ import os
 import random
 from pathlib import Path
 
+import cv2
 import numpy as np
 import torch
+from torch.utils.data import DataLoader
 
 
 def seed_everything(seed=42):
@@ -203,3 +205,81 @@ def append_registry(registry_md, row):
     with open(p, "a") as fh:
         fh.write("| {run_id} | {phase} | {best_epoch} | {val_rank1:.3f} | {val_rank3:.3f} | {val_auc:.3f} | {notes} |\n"
                  .format(**{"val_auc": float("nan"), "notes": "", **row}))
+
+
+# ---------------------------------------------------------------- shared trainer helpers
+# Used by both train_sketch.py (GAN 1.0) and train_deocc.py (GAN 2.0) so the two trainers
+# stay thin wrappers around loop.py rather than copy-pasting bookkeeping.
+
+
+class TqdmEpoch:
+    """Wraps a DataLoader with tqdm; patches MetricLogger.log_step to update the postfix live."""
+
+    def __init__(self, loader: DataLoader, logger: "MetricLogger", epoch: int, total: int):
+        from tqdm import tqdm
+        self._loader = loader
+        self._logger = logger
+        self._bar = tqdm(loader, desc=f"Ep {epoch:03d}/{total}", leave=True,
+                         dynamic_ncols=True, unit="it")
+        self._orig_log = logger.log_step
+
+        def _patched(step: int, **values):
+            self._orig_log(step, **values)
+            self._bar.set_postfix(
+                g_l1=f"{values.get('g_l1', 0.0):.4f}",
+                d=f"{values.get('d_total', 0.0):.4f}",
+                refresh=False,
+            )
+
+        logger.log_step = _patched
+
+    def __iter__(self):
+        return iter(self._bar)
+
+    def __len__(self) -> int:
+        return len(self._loader)
+
+    def close(self):
+        self._bar.close()
+        self._logger.log_step = self._orig_log   # restore so the next epoch patches cleanly
+
+
+def load_pairs_df(pairs_csv) -> dict:
+    """Read processed/pairs.csv keyed by identity key (aligned sketch + photo paths)."""
+    rows: dict[str, dict] = {}
+    with open(pairs_csv, newline="") as fh:
+        for row in csv.DictReader(fh):
+            rows[row["key"]] = row
+    return rows
+
+
+def build_gallery(arcface, keys: list, pairs_df: dict) -> tuple:
+    """ArcFace flip-TTA embeddings of the listed keys' aligned photos. Returns (emb (N,512), keys)."""
+    imgs_bgr = [cv2.imread(str(pairs_df[k]["photo_aligned"])) for k in keys]
+    emb, _ = arcface.embed_canonical(imgs_bgr, flip_tta=True)
+    return emb, keys
+
+
+def build_facenet_bank(facenet, train_keys: list, pairs_df: dict, device) -> torch.Tensor:
+    """FaceNet embeddings of all train photos, in sorted key order (frozen InfoNCE bank)."""
+    tensors = []
+    for k in sorted(train_keys):
+        img_bgr = cv2.imread(str(pairs_df[k]["photo_aligned"]))
+        img_rgb = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB)
+        t = torch.from_numpy(img_rgb).permute(2, 0, 1).float() / 127.5 - 1.0
+        tensors.append(t)
+    batch = torch.stack(tensors).to(device)
+    with torch.no_grad():
+        bank = facenet(batch)
+    return bank.detach()
+
+
+def save_gan_ckpt(path, epoch, step, G, D, ema, opt_g, opt_d, scaler, sched_g, sched_d):
+    """Full GAN checkpoint (generator, discriminator, EMA, optimisers, scaler, schedulers)."""
+    torch.save({
+        "epoch": epoch, "step": step,
+        "G": G.state_dict(), "D": D.state_dict(), "G_ema": ema.shadow.state_dict(),
+        "opt_g": opt_g.state_dict(), "opt_d": opt_d.state_dict(),
+        "scaler": scaler.state_dict(),
+        "sched_g": sched_g.state_dict(), "sched_d": sched_d.state_dict(),
+    }, path)

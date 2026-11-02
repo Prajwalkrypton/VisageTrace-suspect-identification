@@ -7,14 +7,12 @@ loops train_one_epoch / evaluate (from loop.py) with tqdm, checkpointing and ear
 Entry point: train_sketch(cfg, stage, name, ...) called by scripts/20_train_sketch.py.
 """
 
-import csv
 import json
 import shutil
 import time
 from pathlib import Path
 from typing import Any
 
-import cv2
 import numpy as np
 import torch
 from torch.utils.data import DataLoader
@@ -33,7 +31,12 @@ from visagetrace.train.common import (
     EarlyStopping,
     MetricLogger,
     RunDir,
+    TqdmEpoch,
     append_registry,
+    build_facenet_bank,
+    build_gallery,
+    load_pairs_df,
+    save_gan_ckpt,
     seed_everything,
     vram_stats,
 )
@@ -42,81 +45,8 @@ from visagetrace.train.loop import LossCfg, evaluate, to_uint8_bgr, train_one_ep
 
 # ---------------------------------------------------------------- helpers
 
-class _TqdmEpoch:
-    """Wraps a DataLoader with tqdm; patches MetricLogger.log_step to update postfix live."""
-
-    def __init__(self, loader: DataLoader, logger: MetricLogger, epoch: int, total: int):
-        from tqdm import tqdm
-        self._loader = loader
-        self._logger = logger
-        self._bar = tqdm(loader, desc=f"Ep {epoch:03d}/{total}", leave=True,
-                         dynamic_ncols=True, unit="it")
-        self._orig_log = logger.log_step
-
-        def _patched(step: int, **values):
-            self._orig_log(step, **values)
-            self._bar.set_postfix(
-                g_l1=f"{values.get('g_l1', 0.0):.4f}",
-                d=f"{values.get('d_total', 0.0):.4f}",
-                refresh=False,
-            )
-
-        logger.log_step = _patched
-
-    def __iter__(self):
-        return iter(self._bar)
-
-    def __len__(self) -> int:
-        return len(self._loader)
-
-    def close(self):
-        self._bar.close()
-        self._logger.log_step = self._orig_log  # restore so next epoch patches cleanly
-
-
-def _load_pairs_df(pairs_csv: Path) -> dict[str, dict]:
-    rows: dict[str, dict] = {}
-    with open(pairs_csv, newline="") as fh:
-        for row in csv.DictReader(fh):
-            rows[row["key"]] = row
-    return rows
-
-
-def _build_gallery(arcface: ArcFaceONNX, keys: list[str], pairs_df: dict) -> tuple:
-    """ArcFace flip-TTA embeddings of the listed keys' aligned photos."""
-    imgs_bgr = [cv2.imread(str(pairs_df[k]["photo_aligned"])) for k in keys]
-    emb, _ = arcface.embed_canonical(imgs_bgr, flip_tta=True)
-    return emb, keys   # (N, 512) float32, list[str]
-
-
-def _build_facenet_bank(
-    facenet: FaceNetEmbedder, train_keys: list[str], pairs_df: dict, device: torch.device
-) -> torch.Tensor:
-    """FaceNet embeddings of all train photos, in sorted key order (frozen bank)."""
-    tensors = []
-    for k in sorted(train_keys):
-        img_bgr = cv2.imread(str(pairs_df[k]["photo_aligned"]))
-        img_rgb = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB)
-        t = torch.from_numpy(img_rgb).permute(2, 0, 1).float() / 127.5 - 1.0
-        tensors.append(t)
-    batch = torch.stack(tensors).to(device)
-    with torch.no_grad():
-        bank = facenet(batch)
-    return bank.detach()
-
-
 def _build_probes(ds: SketchPhotoDataset) -> list[dict]:
     return [ds[i] for i in range(len(ds))]
-
-
-def _save_ckpt(path: Path, epoch: int, step: int, G, D, ema, opt_g, opt_d, scaler, sched_g, sched_d):
-    torch.save({
-        "epoch": epoch, "step": step,
-        "G": G.state_dict(), "D": D.state_dict(), "G_ema": ema.shadow.state_dict(),
-        "opt_g": opt_g.state_dict(), "opt_d": opt_d.state_dict(),
-        "scaler": scaler.state_dict(),
-        "sched_g": sched_g.state_dict(), "sched_d": sched_d.state_dict(),
-    }, path)
 
 
 def _save_sample_grid(
@@ -235,10 +165,10 @@ def train_sketch(
         # ---- ArcFace + gallery
         template = json.loads((paths.PROCESSED / "canonical_template.json").read_text())
         arcface = ArcFaceONNX(paths.ARCFACE, arcface_matrix=template["arcface_112_matrix"])
-        pairs_df = _load_pairs_df(pairs_file)
+        pairs_df = load_pairs_df(pairs_file)
 
         gallery_keys = train_keys_all + val_keys
-        gallery_emb, gallery_ids = _build_gallery(arcface, gallery_keys, pairs_df)
+        gallery_emb, gallery_ids = build_gallery(arcface, gallery_keys, pairs_df)
         embed_fn = lambda imgs: arcface.embed_canonical(imgs, flip_tta=True)
 
         # ---- models
@@ -272,7 +202,7 @@ def train_sketch(
         # ---- frozen loss networks
         vgg = VGGPerceptual().to(device).eval()
         facenet = FaceNetEmbedder(template["facenet_box"], device=str(device))
-        bank = _build_facenet_bank(facenet, train_keys_all, pairs_df, device)
+        bank = build_facenet_bank(facenet, train_keys_all, pairs_df, device)
 
         import lpips as lpips_lib
         lpips_fn = lpips_lib.LPIPS(net="alex").eval().to(device)
@@ -335,7 +265,7 @@ def train_sketch(
 
             t0 = time.time()
 
-            tqdm_epoch = _TqdmEpoch(train_loader, logger, epoch, n_epochs)
+            tqdm_epoch = TqdmEpoch(train_loader, logger, epoch, n_epochs)
             try:
                 global_step = train_one_epoch(
                     epoch, G, D, tqdm_epoch, opt_g, opt_d, scaler, ema, loss_cfg,
@@ -398,7 +328,7 @@ def train_sketch(
             render_run(run_dir.root)
 
             # checkpoints
-            _save_ckpt(run_dir.path("checkpoints", "last.pth"),
+            save_gan_ckpt(run_dir.path("checkpoints", "last.pth"),
                        epoch, global_step, G, D, ema, opt_g, opt_d, scaler, sched_g, sched_d)
 
             score = val_flat["rank1"] + 0.001 * val_flat["id_cos"]
@@ -408,7 +338,7 @@ def train_sketch(
                             val_rank3=val_flat.get("rank3", 0.0),
                             val_id_cos=val_flat["id_cos"], val_auc=val_flat["auc"],
                             score=score)
-                _save_ckpt(run_dir.path("checkpoints", "best_ema.pth"),
+                save_gan_ckpt(run_dir.path("checkpoints", "best_ema.pth"),
                            epoch, global_step, G, D, ema, opt_g, opt_d, scaler, sched_g, sched_d)
 
             # one-line eval console summary

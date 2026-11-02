@@ -32,7 +32,7 @@ Start date: Sat 31 Oct 2026. Demo: Wed 4 Nov 2026.
 | M2.2 GAN 1.0 pretrain (optional) | todo | | |
 | M2.3 GAN 1.0 fine-tune | FAIL | 2026-11-02 | val_rank1=0.917=raw_sketch (tied, not strictly beats); best_epoch=89 resume run, gap=0.000, LPIPS 0.230 |
 | M2.4 GAN 1.0 report | PASS | 2026-11-02 | reports/gan_sketch/REPORT.md; 19 plots; 3 sample grids; progress.gif; 5 findings |
-| M3.1 GAN 2.0 trainer + smoke test | todo | | |
+| M3.1 GAN 2.0 trainer + smoke test | PASS | 2026-11-02 | 11/11 tests, smoke 3ep clean (G=64.4M), per_cell+mask_head OK, VRAM 4.509 GB @batch8, feedback logged |
 | M3.2 GAN 2.0 train | todo | | |
 | M3.3 GAN 2.0 report | todo | | |
 | M4.1 embeddings cache + fusion | todo | | |

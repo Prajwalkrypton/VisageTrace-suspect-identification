@@ -8,3 +8,4 @@
 | 20261102-0014_M2_batch8_probe | M2 | 1 | 0.000 | 0.000 | 0.514 | stage=finetune ids=16 |
 | 20261102-0029_M2_finetune | M2 | 44 | 0.917 | 1.000 | 0.997 | stage=finetune ids=76 |
 | 20261102-0110_M2_finetune_resume | M2 | 89 | 0.917 | 1.000 | 0.998 | stage=finetune ids=76 |
+| 20261102-1231_M3_smoke | M3 | 2 | 0.260 | 0.344 | 0.838 | stage=deocc items=256 mask_iou=0.139 |
