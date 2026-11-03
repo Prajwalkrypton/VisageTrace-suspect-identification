@@ -1,1 +1,35 @@
-{"model_version": "mock-0.1", "mode": "mock"}
+{
+  "model_version": "vt-2026.11.03-r1",
+  "mode": "real",
+  "created_at": "2026-11-03T17:25:14.941347+05:30",
+  "recognizer": "arcface_w600k_r50",
+  "embed_dim": 512,
+  "canonical_template": "../dataset/processed/canonical_template.json",
+  "pretrained_dir": "weights/pretrained",
+  "gfpgan_weight": 0.5,
+  "nets": {
+    "sketch": {
+      "nf": 64,
+      "depth": 8,
+      "attn_res": 32,
+      "gated": false,
+      "dropout": 0.5
+    },
+    "deocc": {
+      "nf": 64,
+      "mask_nf": 32
+    }
+  },
+  "runs": {
+    "gan_sketch": "20261102-0110_M2_finetune_resume",
+    "gan_cctv": "20261103-0255_M3_fix",
+    "fusion": "20261103-1048_M4_fusion"
+  },
+  "val_metrics": {
+    "fused_rank1": 1.0,
+    "fused_rank3": 1.0,
+    "fused_auc": 0.9994287795338442
+  },
+  "gallery_count": 188,
+  "photo_root_hint": "../dataset/processed/aligned/photos"
+}

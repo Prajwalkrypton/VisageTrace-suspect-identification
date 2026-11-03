@@ -18,6 +18,8 @@ Appended by the agent at the end of every prompt (format in CLAUDE.md). Humans m
 | 2026-11-03 03:30 | M3.2-fix | PASS* | Pranav/agent | root cause: gen rewrote whole face (identity loss) + NCE@15 overfit. Fix: mask-composite out=cond*(1-m)+gen*m in DeoccNet.forward + w_nce 1.0->0.1. Run 20261103-0255_M3_fix: val_rank1 0.719->0.812, id_cos 0.37->0.49, no collapse (stable to early-stop ep39), mask IoU 0.910, det 1.0. Beats gfpgan on glasses/degraded 0.833>0.750; both/clean 0.25->0.667. Still < baseline overall mean (both/degraded 0.25, mask/degraded 0.75) |
 | 2026-11-03 04:00 | M3.3 | PASS | Pranav/agent | reports/gan_cctv/REPORT.md; 21 plots; 3 sample grids (ep4/24/9); progress.gif; 5 findings; per-cell vs gfpgan/raw; anomaly+feedback tables |
 | 2026-11-03 10:50 | M4.1 | PASS | Pranav/agent | cache: sketch=finetune_resume(ep89) cctv=M3_fix(ep9); F3 gate fused val rank-1=1.000 (F0a 0.917/F0b 0.812/F1 0.969/F2 0.969/F4 0.979); both/degraded 1.000; ships gate (+2/96); modality-missing exact (0.917/0.812); fusion.json method=gate, quality_stats.json, fusion_gate.pth exported; 6 fusion plots; D-F1 logged |
+| 2026-11-03 11:30 | M4.2 | PASS | Pranav/agent | T=0.010 (lb; 96/96 correct, peaked softmax), ECE=0.0082, thr=0.2877 (FAR1%), TAR@thr=1.000, bal_acc=0.995; 9-system val_final summary.json; 10 plots (reliability, multisystem_cmc, multisystem_roc, 7 per-cell heatmaps); calibration.json+REPORT.md written |
+| 2026-11-03 20:30 | M4.3 | PASS | Pranav/agent | RealPipeline (inference.py, torch only there); export model_version vt-2026.11.03-r1, reload cosine 1.000>0.999, 188 gallery; 7/7 RealPipeline tests; demo 12 test ids/24 samples/36 imgs seed7; bench mean 1291 ms p95 1546 ms <2000 (ArcFace on CPU, VRAM 1.55 GB); interface imports w/o torch PASS. Conflicts (Q-M2): check_structure line76 asserts export manifest still mock (M4.3 writes real -> expected FAIL 58/59); check_spec_consistency needs PYTHONUTF8=1 (docs 0x90) + pre-existing gan_sketch.yaml missing in_ch/out_ch from M2.1 |
 
 ## Daily updates
 
@@ -41,3 +43,21 @@ Question: ...
 Context: file path, error text, what you tried
 Answer (<name>, <date>): ...
 ```
+
+### Q-M2 [open] to Pranav, 2026-11-03
+Question: Two Master Phase 0 gate checks no longer pass after M4.3 writes the real export. Both look
+like stale/pre-existing issues, not M4.3 regressions. OK to leave as-is, or should the Phase 0 tests
+be updated (coordinator-owned, outside model/)?
+Context:
+- `docs/master_phase_0/tests/check_structure.py` line 76 asserts `export/manifest.json` is still the
+  mock placeholder (`mode==mock`, `model_version==mock-0.1`). M4.3's purpose (per
+  `contracts/export_format.md` and `phase_4_fusion_export/context/02`) is to write the REAL manifest
+  (`mode: real`, `vt-2026.11.03-r1`). Result is 58/59; the two meaningful checks — interface.py
+  identical to the contract, and "interface imports without torch, mock identify works" — both PASS.
+- `docs/master_phase_0/tests/check_spec_consistency.py` reads files with the platform default encoding;
+  on Windows it crashes on byte 0x90 in `docs/PROJECT_SPEC.md` (and two other docs .md). Running with
+  `PYTHONUTF8=1` gets past that, then it raises `KeyError: 'in_ch'` at line 105 because
+  `model/configs/gan_sketch.yaml` `model:` block has {nf, depth, attn_res, dropout, gated} but no
+  `in_ch`/`out_ch` (those are hardcoded 1->3 in the UNetAttn constructor). This gap predates M4.3
+  (config authored in M2.1; `gan_sketch.yaml` untouched this session per git status).
+Answer (Pranav, <date>): ...

@@ -1,6 +1,6 @@
 # Validation final report (M4.2)
 
-_Generated 2026-11-03 12:51  |  split: val  |  gallery: 88_
+_Generated 2026-11-03 12:53  |  split: val  |  gallery: 88_
 
 ## System comparison
 

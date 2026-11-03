@@ -36,8 +36,8 @@ Start date: Sat 31 Oct 2026. Demo: Wed 4 Nov 2026.
 | M3.2 GAN 2.0 train | PASS* | 2026-11-03 | fix run val_rank1=0.812 (mask-composite + w_nce0.1 killed the NCE@15 collapse); beats gfpgan on glasses/degraded (0.833>0.750); mask IoU 0.910, det 1.0; still < gfpgan 0.865/raw 0.943 overall mean (both/*, mask/degraded) |
 | M3.3 GAN 2.0 report | PASS | 2026-11-03 | reports/gan_cctv/REPORT.md; 21 plots; 3 sample grids; progress.gif; 5 findings; per-cell table vs gfpgan/raw |
 | M4.1 embeddings cache + fusion | PASS | 2026-11-03 | F3 gate fused rank-1=1.000 > sketch 0.917 & cctv 0.812; both/degraded 1.000; gate ships (+2/96 over F4 0.979); modality-missing exact; fusion.json+gate exported |
-| M4.2 calibration + validation report | todo | | |
-| M4.3 RealPipeline + export + demo set | todo | | |
+| M4.2 calibration + validation report | PASS | 2026-11-03 | T=0.010 (lb), ECE=0.0082, thr=0.2877 (FAR1%), TAR@thr=1.000, bal_acc=0.995; 9-system summary.json; 10 plots (reliability, cmc, roc, 7 heatmaps); REPORT.md |
+| M4.3 RealPipeline + export + demo set | PASS | 2026-11-03 | model_version vt-2026.11.03-r1; export reload cosine 1.000>0.999; RealPipeline 7/7 tests; demo 12 ids/24 samples/36 imgs; bench mean 1291 ms p95 1546 ms <2000 (VRAM 1.55 GB); interface imports w/o torch PASS. Conflicts: check_structure asserts export manifest still mock (stale Phase-0 gate, M4.3 writes real); check_spec_consistency needs PYTHONUTF8 + has pre-existing gan_sketch.yaml in_ch gap |
 | M5.1 diagnose and targeted fine-tune | todo | | |
 | M5.2 ablations | todo | | |
 | M5.3 freeze | todo | | |
