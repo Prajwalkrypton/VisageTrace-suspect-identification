@@ -60,17 +60,17 @@ Start date: Sat 31 Oct 2026. Demo: Wed 4 Nov 2026.
 
 | prompt | status | date | note |
 |---|---|---|---|
-| F0.1 Vite + TS + Tailwind + shadcn | todo | | |
-| F0.2 design system + app shell | todo | | |
-| F0.3 API client + MSW | todo | | |
-| F1.1 evidence panel | todo | | |
-| F1.2 pipeline animation | todo | | |
-| F1.3 results + feedback + compare | todo | | |
-| F2.1 history + gallery | todo | | |
-| F2.2 training dashboard | todo | | |
-| F2.3 evaluation + system pages | todo | | |
-| F3.1 polish, a11y, responsive | todo | | |
-| F3.2 tests + handover | todo | | |
+| F0.1 Vite + TS + Tailwind + shadcn | PASS | 2026-11-03 | strict TS build, lint, vitest pass, contracts SHA256 verified, shadcn zinc |
+| F0.2 design system + app shell | PASS | 2026-11-03 | sidebar 240/56, header 56px, status chips, 3-col investigate, empty/error/skeleton states |
+| F0.3 API client + MSW | PASS | 2026-11-03 | typed fetch client, hooks with TanStack Query, MSW v2 handlers for all endpoints, unit tests green |
+| F1.1 evidence panel | PASS | 2026-11-03 | 3-col layout, dropzones, demo picker, fusion controls, FormData tests 12/12 pass |
+| F1.2 pipeline animation | PASS | 2026-11-03 | usePipelineAnimation, Lane, StageTile, Connector, FusionNode, SearchNode, QualityStrip; vitest 16/16 pass |
+| F1.3 results + feedback + compare | PASS | 2026-11-03 | MatchCard, BeforeAfter, CompareDialog, ResultsPanel (re-rank), QueryDetailPage; vitest 24/24 pass |
+| F2.1 history + gallery | PASS | 2026-11-03 | HistoryTable (server pagination, IST tooltips), GalleryGrid (cards + sheets), EnrolDialog; vitest 32/32 pass |
+| F2.2 training dashboard | PASS | 2026-11-03 | 10-tab dashboard, RunPicker, KpiTiles, MetricChart (EMA+logY), SampleScrubber, PlotGallery, Config; vitest 39/39 pass |
+| F2.3 evaluation + system pages | PASS | 2026-11-03 | SystemsTable (sortable+bold best+CI+significance), CmcChart, RocChart, CellHeatmap (4x2), AblationChart, ReliabilityChart, SystemPage; vitest 44/44 pass |
+| F3.1 polish, a11y, responsive | PASS | 2026-11-03 | Visual audit (1440x900 screens captured), code-split Training & Eval (bundle 899kB), alt text compliance, keyboard focus rings |
+| F3.2 tests + handover | PASS | 2026-11-03 | 14/14 test suites green (44 tests), bundle 899kB, byte-identical contracts verified, README written |
 
 ## Database (Piyush)
 
