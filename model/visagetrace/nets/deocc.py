@@ -23,5 +23,12 @@ class DeoccNet(nn.Module):
         # Detach before gen: gen gradients (adv/L1/id/NCE) must not flow back into the
         # mask head — only the explicit bce_dice supervision should train mask_net.
         m = torch.sigmoid(mask_logits).detach()
-        out = self.gen(torch.cat([x, m], dim=1))
+        gen_out = self.gen(torch.cat([x, m], dim=1))
+        # Composite: keep the real (visible) pixels from the input and repaint only the
+        # occluded region. ArcFace identity lives in the unoccluded face; letting the
+        # generator rewrite those pixels regresses identity below the GFPGAN baseline.
+        # Compositing confines the GAN (and its hallucination) to the mask, where
+        # reconstruction actually helps, and leaves visible identity cues untouched.
+        # A convex blend of two [-1,1] tensors with m in [0,1] stays in [-1,1].
+        out = x * (1.0 - m) + gen_out * m
         return out, mask_logits

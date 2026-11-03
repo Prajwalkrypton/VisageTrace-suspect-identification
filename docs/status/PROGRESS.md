@@ -33,9 +33,9 @@ Start date: Sat 31 Oct 2026. Demo: Wed 4 Nov 2026.
 | M2.3 GAN 1.0 fine-tune | FAIL | 2026-11-02 | val_rank1=0.917=raw_sketch (tied, not strictly beats); best_epoch=89 resume run, gap=0.000, LPIPS 0.230 |
 | M2.4 GAN 1.0 report | PASS | 2026-11-02 | reports/gan_sketch/REPORT.md; 19 plots; 3 sample grids; progress.gif; 5 findings |
 | M3.1 GAN 2.0 trainer + smoke test | PASS | 2026-11-02 | 11/11 tests, smoke 3ep clean (G=64.4M), per_cell+mask_head OK, VRAM 4.509 GB @batch8, feedback logged |
-| M3.2 GAN 2.0 train | todo | | |
-| M3.3 GAN 2.0 report | todo | | |
-| M4.1 embeddings cache + fusion | todo | | |
+| M3.2 GAN 2.0 train | PASS* | 2026-11-03 | fix run val_rank1=0.812 (mask-composite + w_nce0.1 killed the NCE@15 collapse); beats gfpgan on glasses/degraded (0.833>0.750); mask IoU 0.910, det 1.0; still < gfpgan 0.865/raw 0.943 overall mean (both/*, mask/degraded) |
+| M3.3 GAN 2.0 report | PASS | 2026-11-03 | reports/gan_cctv/REPORT.md; 21 plots; 3 sample grids; progress.gif; 5 findings; per-cell table vs gfpgan/raw |
+| M4.1 embeddings cache + fusion | PASS | 2026-11-03 | F3 gate fused rank-1=1.000 > sketch 0.917 & cctv 0.812; both/degraded 1.000; gate ships (+2/96 over F4 0.979); modality-missing exact; fusion.json+gate exported |
 | M4.2 calibration + validation report | todo | | |
 | M4.3 RealPipeline + export + demo set | todo | | |
 | M5.1 diagnose and targeted fine-tune | todo | | |

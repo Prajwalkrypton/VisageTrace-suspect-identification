@@ -16,3 +16,24 @@ Format: `D-<n> | date | who | decision | reason | affects`.
 | D-3 | 2026-10-31 | Pranav | Synthetic CCTV: 4 occlusion x 2 quality cells, 2 per cell for train ids, 1 for val/test | balanced design removes clean/noisy bias | model |
 | D-2 | 2026-10-31 | Pranav | Identity split 76 / 12 / 100, seed 42, stratified by sex prefix | standard 88/100 CUHK protocol with validation carved from train | everyone |
 | D-1 | 2026-10-31 | Pranav | Embeddings are 512-d L2-normalised ArcFace vectors, cosine everywhere | recognizer output dimension | model, database, backend |
+
+## D-F1 Fusion method: ship `gate` (F3 gate)
+_Decided 2026-11-03 — run `20261103-1048_M4_fusion`_
+
+Selection rule (fixed in advance): ship the learned gate F3 only if its validation rank-1 beats the best parameter-free method (F1/F2/F4) by >= 2 of the 96 validation queries; otherwise ship the best parameter-free method; ties go to the simpler one.
+
+| Method | val rank-1 | rank-3 | AUC |
+|---|---|---|---|
+| F0a sketch | 0.9167 | 1.0000 | 0.9976 |
+| F0b cctv | 0.8125 | 0.8750 | 0.9741 |
+| F1 fixed | 0.9688 | 1.0000 | 0.9989 |
+| F2 quality (w=1) | 0.9688 | 1.0000 | 0.9990 |
+| F4 score (ws=0.6) | 0.9792 | 1.0000 | 0.9990 |
+| F3 gate | 1.0000 | 1.0000 | 0.9994 |
+
+- Best parameter-free: **F4 score (ws=0.6)** (rank-1 0.9792).
+- F3 gate rank-1: 1.0000; margin needed: +0.0208 (2/96).
+- F3 beats best-PF by +0.0208 -> ship_gate = **True**.
+- Chosen: **F3 gate** -> `export/fusion.json` = `{'method': 'gate', 'alpha': 0.5, 'w': 1.0, 'w_sketch': 0.6}`.
+- F2 grid (train rank-1): {1: 0.9967105263157895, 2: 0.9967105263157895, 4: 0.9958881578947368, 8: 0.9958881578947368} -> w=1.0.
+- F4 grid (train rank-1): {'0.3': 0.9794407894736842, '0.4': 0.990953947368421, '0.5': 0.9967105263157895, '0.6': 0.9983552631578947, '0.7': 0.9983552631578947} -> w_sketch=0.6.

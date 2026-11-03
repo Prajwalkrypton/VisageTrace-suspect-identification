@@ -24,7 +24,8 @@ loss:
   w_id_max: 5.0
   id_ramp_start: 0
   id_ramp_end: 15
-  w_nce: 1.0
+  w_nce: 0.1                    # M3.2: full 1.0 overfit the 76 train ids and collapsed val rank-1 after it
+                                # activated at epoch 15; FaceNet id loss (toward the target) carries identity
   nce_tau: 0.07
   nce_start_epoch: 15
   w_mask: 1.0                   # BCE + Dice on the mask head
@@ -34,7 +35,7 @@ diffaug:
   p: 0.8
 
 train:
-  init_from: null
+  init_from: runs/20261102-0110_M2_finetune_resume/checkpoints/best_ema.pth  # GAN 1.0 best EMA warm start (M3.2: from-scratch run plateaued/declined by epoch 19)
   epochs: 100
   batch_size: 8                 # measured VRAM peak 4.509 GB (70% of 6.44 GB, < 85% limit) on RTX 4050;
                                 # multiple of 8 keeps every batch perfectly cell-balanced
