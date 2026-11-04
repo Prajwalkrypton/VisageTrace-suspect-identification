@@ -38,9 +38,9 @@ Start date: Sat 31 Oct 2026. Demo: Wed 4 Nov 2026.
 | M4.1 embeddings cache + fusion | PASS | 2026-11-03 | F3 gate fused rank-1=1.000 > sketch 0.917 & cctv 0.812; both/degraded 1.000; gate ships (+2/96 over F4 0.979); modality-missing exact; fusion.json+gate exported |
 | M4.2 calibration + validation report | PASS | 2026-11-03 | T=0.010 (lb), ECE=0.0082, thr=0.2877 (FAR1%), TAR@thr=1.000, bal_acc=0.995; 9-system summary.json; 10 plots (reliability, cmc, roc, 7 heatmaps); REPORT.md |
 | M4.3 RealPipeline + export + demo set | PASS | 2026-11-03 | model_version vt-2026.11.03-r1; export reload cosine 1.000>0.999; RealPipeline 7/7 tests; demo 12 ids/24 samples/36 imgs; bench mean 1291 ms p95 1546 ms <2000 (VRAM 1.55 GB); interface imports w/o torch PASS. Conflicts: check_structure asserts export manifest still mock (stale Phase-0 gate, M4.3 writes real); check_spec_consistency needs PYTHONUTF8 + has pre-existing gan_sketch.yaml in_ch gap |
-| M5.1 diagnose and targeted fine-tune | todo | | |
-| M5.2 ablations | todo | | |
-| M5.3 freeze | todo | | |
+| M5.1 diagnose and targeted fine-tune | PASS | 2026-11-04 | diagnose->branch B1 (gan1 0.917 ties raw_sketch); retrained w_id_max8/nce10 run 20261103-2121 best ep109=0.917; TIES incumbent on rank-1, worse AUC/F1/SSIM/LPIPS -> did not win, keep 20261102-0110, no M4 re-run; config reverted; D-M5.1 logged |
+| M5.2 ablations | PASS | 2026-11-04 | 14/16 rows filled (A4/E1 skipped); A2 rank1=0.917 (id/NCE no effect on 12-id val); B4 rank1=0.781 < B3 0.812 (GFPGAN helps); fusion gate 1.000 beats all branches; reports/ablations/{md,png,summary.json} |
+| M5.3 freeze | PASS | 2026-11-04 | export vt-2026.11.04-r1 (reload cos 1.000); MODEL_CARD.md written; RUNS.md shipped runs marked; test-split grep clean (all hits in allowed: intake/cache/gen/export/demo); model frozen until T0 |
 
 ## Backend (Monisha)
 

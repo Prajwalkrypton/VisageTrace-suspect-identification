@@ -32,9 +32,9 @@ loss:
   w_l1: 100.0
   l1_mask_weight: 1.0      # not used for GAN 1.0 (no occ mask)
   w_vgg: 10.0
-  w_id_max: 5.0
-  id_ramp_start: 0
-  id_ramp_end: 20
+  w_id_max: 5.0            # M5.1 B1 trial raised this to 8 (+nce_start 10); only tied the
+  id_ramp_start: 0         # incumbent on val rank-1 (0.917) and lost on SSIM/LPIPS/F1 -> reverted,
+  id_ramp_end: 20          # keeping the shipped 20261102-0110 recipe. See DECISIONS.md D-M5.1.
   w_nce: 1.0
   nce_tau: 0.07
   nce_start_epoch: 20

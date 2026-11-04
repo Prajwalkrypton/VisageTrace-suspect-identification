@@ -44,6 +44,10 @@ Context: file path, error text, what you tried
 Answer (<name>, <date>): ...
 ```
 
+| 2026-11-04 00:10 | M5.1 | PASS | Pranav/agent | 50_diagnose->B1 first (gan1 0.9167 ties raw_sketch; B3 also applies but B1 first). Retrain from scratch w_id_max8 nce_start10 -> 20261103-2121 best ep109 val_rank1=0.917 (LR-decay bump from 0.833). 52_compare: TIES incumbent 0110 on rank1/3/5/mrr, worse AUC(0.9978<0.9982)/F1(0.667<0.706)/SSIM/LPIPS, +id_cos only. Did NOT win -> keep 20261102-0110, no generator change, M4.1-M4.3 not re-run, export vt-2026.11.03-r1 unchanged. config reverted, RUNS.md trial flagged NOT_SHIPPED, D-M5.1 logged |
+| 2026-11-04 02:30 | M5.2 | PASS | Pranav/agent | 14/16 ablation rows; A2 (w_id_max=0 w_nce=0) rank1=0.917=A1=A3 (id/NCE no effect on 12-id val, run 0047 100ep); B4 (no GFPGAN) rank1=0.781<B3=0.812 (GFPGAN helps, run 0104 killed ep19 best ep9); A4/E1 skipped; reports/ablations/{md,png,summary.json}; RUNS.md updated |
+| 2026-11-04 09:30 | M5.3 | PASS | Pranav/agent | export vt-2026.11.04-r1 (43_export.py re-run, reload cos 1.000 all 5 probes); MODEL_CARD.md written (export/); RUNS.md 3 shipped runs marked (0110/M3_fix/M4_fusion) + fusion run added + dup A2 fixed; test-split grep 6 files all allowed (intake/cache/gen/export/demo/split-create); model frozen |
+
 ### Q-M2 [open] to Pranav, 2026-11-03
 Question: Two Master Phase 0 gate checks no longer pass after M4.3 writes the real export. Both look
 like stale/pre-existing issues, not M4.3 regressions. OK to leave as-is, or should the Phase 0 tests

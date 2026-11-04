@@ -37,3 +37,31 @@ Selection rule (fixed in advance): ship the learned gate F3 only if its validati
 - Chosen: **F3 gate** -> `export/fusion.json` = `{'method': 'gate', 'alpha': 0.5, 'w': 1.0, 'w_sketch': 0.6}`.
 - F2 grid (train rank-1): {1: 0.9967105263157895, 2: 0.9967105263157895, 4: 0.9958881578947368, 8: 0.9958881578947368} -> w=1.0.
 - F4 grid (train rank-1): {'0.3': 0.9794407894736842, '0.4': 0.990953947368421, '0.5': 0.9967105263157895, '0.6': 0.9983552631578947, '0.7': 0.9983552631578947} -> w_sketch=0.6.
+
+## D-M5.1 Buffer diagnose (B1): keep incumbent GAN 1.0, retrain did not win
+_Decided 2026-11-04 — diagnose run via scripts/50_diagnose.py; compare via scripts/52_compare_runs.py_
+
+scripts/50_diagnose.py on reports/val_final/summary.json took the FIRST applicable decision-tree
+branch = **B1**: gan1_sketch val rank-1 (0.9167) <= raw_sketch (0.9167) + 1 person, i.e. GAN 1.0 only
+ties the raw sketch. (B3 also applied for gan2 both/degraded, but B1 is first.)
+
+Action taken (B1): retrained GAN 1.0 from scratch (no pretrain ckpt exists; M2.2 skipped) with
+`w_id_max 8` (was 5) and `nce_start_epoch 10` (was 20). New run `20261103-2121_M2_M5_gan1_id8`,
+best epoch 109, 1.5 h budget respected.
+
+Before/after on validation (scripts/52_compare_runs.py, best epoch each, saved to
+reports/compare/M5_gan1_id8_vs_incumbent.md):
+
+| run | rank1 | rank3 | mrr | auc | f1 | id_cos | ssim | lpips |
+|---|---|---|---|---|---|---|---|---|
+| 20261102-0110 (incumbent, shipped) | 0.9167 | 1.000 | 0.9583 | 0.9982 | 0.7059 | 0.4057 | 0.7941 | 0.1888 |
+| 20261103-2121 (B1 trial) | 0.9167 | 1.000 | 0.9583 | 0.9978 | 0.6667 | 0.4075 | 0.7898 | 0.1955 |
+
+Decision: **the B1 retrain did not win** — it ties rank-1/3/5/MRR and is worse on AUC, F1, SSIM and
+LPIPS (leads only on id_cos by +0.0018). Per the buffer rule "a change ships only if it wins on
+validation," the shipped sketch generator stays **20261102-0110_M2_finetune_resume**. No generator
+changed, so M4.1-M4.3 are NOT re-run and the existing export (vt-2026.11.03-r1) is unchanged.
+configs/gan_sketch.yaml reverted to the shipped recipe; the trial run is flagged NOT_SHIPPED in
+runs/RUNS.md (pass --sketch-run if 40_embed_cache is ever re-run, so auto-selection does not pick the
+higher-epoch trial). B1's underlying finding (GAN 1.0 ties but does not beat the raw sketch) stands and
+is documented for the paper; it is not fixable inside the 1.5 h budget. Proceeding to M5.2 (ablations).

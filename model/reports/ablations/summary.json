@@ -1,0 +1,164 @@
+{
+  "ablations": [
+    {
+      "row": "oracle",
+      "description": "GT photo \u2192 ArcFace",
+      "group": "reference",
+      "source": "baselines",
+      "rank1": 1.0,
+      "rank3": 1.0,
+      "auc": 1.0,
+      "note": ""
+    },
+    {
+      "row": "A1",
+      "description": "raw sketch \u2192 ArcFace (no GAN)",
+      "group": "sketch",
+      "source": "val_final:raw_sketch",
+      "rank1": 0.9167,
+      "rank3": 1.0,
+      "auc": 0.9981,
+      "note": ""
+    },
+    {
+      "row": "A2",
+      "description": "GAN 1.0 sketch w/o identity & InfoNCE losses",
+      "group": "sketch",
+      "source": "new run (M5_abl_a2)",
+      "rank1": 0.9167,
+      "rank3": 1.0,
+      "auc": 0.9975,
+      "note": ""
+    },
+    {
+      "row": "A3",
+      "description": "GAN 1.0 sketch full (w_id_max=5, w_nce=1)",
+      "group": "sketch",
+      "source": "val_final:gan1_sketch",
+      "rank1": 0.9167,
+      "rank3": 1.0,
+      "auc": 0.9976,
+      "note": ""
+    },
+    {
+      "row": "A4",
+      "description": "GAN 1.0 with pretrain vs. fine-tune only",
+      "group": "sketch",
+      "source": "skipped \u2014 M2.2 (pretrain) not run",
+      "rank1": null,
+      "rank3": null,
+      "auc": null,
+      "note": "skipped"
+    },
+    {
+      "row": "B1",
+      "description": "raw CCTV \u2192 YuNet align \u2192 ArcFace",
+      "group": "cctv",
+      "source": "val_final:raw_cctv",
+      "rank1": 0.9425,
+      "rank3": 0.9425,
+      "auc": 0.9637,
+      "note": ""
+    },
+    {
+      "row": "B2",
+      "description": "GFPGAN only \u2192 ArcFace",
+      "group": "cctv",
+      "source": "val_final:gfpgan_cctv",
+      "rank1": 0.8646,
+      "rank3": 0.8958,
+      "auc": 0.9519,
+      "note": ""
+    },
+    {
+      "row": "B3",
+      "description": "GFPGAN + GAN 2.0 (full, shipped)",
+      "group": "cctv",
+      "source": "val_final:gan2_cctv",
+      "rank1": 0.8125,
+      "rank3": 0.875,
+      "auc": 0.974,
+      "note": ""
+    },
+    {
+      "row": "B4",
+      "description": "GAN 2.0 without GFPGAN (raw canonical CCTV as cond)",
+      "group": "cctv",
+      "source": "new run (M5_abl_b4)",
+      "rank1": 0.7812,
+      "rank3": 0.8333,
+      "auc": 0.9748,
+      "note": ""
+    },
+    {
+      "row": "E1",
+      "description": "GAN 1.0 with ArcFace id-loss instead of FaceNet",
+      "group": "sketch",
+      "source": "NOT RUN (only-if-time)",
+      "rank1": null,
+      "rank3": null,
+      "auc": null,
+      "note": "not run (only-if-time, expect inflated \u2014 trained+eval with ArcFace; explains D-5)"
+    },
+    {
+      "row": "C1",
+      "description": "sketch branch alone (F0a = GAN1 sketch)",
+      "group": "fusion",
+      "source": "val_final:gan1_sketch",
+      "rank1": 0.9167,
+      "rank3": 1.0,
+      "auc": 0.9976,
+      "note": ""
+    },
+    {
+      "row": "C2",
+      "description": "CCTV branch alone (F0b = GAN2 CCTV)",
+      "group": "fusion",
+      "source": "val_final:gan2_cctv",
+      "rank1": 0.8125,
+      "rank3": 0.875,
+      "auc": 0.974,
+      "note": ""
+    },
+    {
+      "row": "C3",
+      "description": "fused fixed \u03b1=0.5 (F1)",
+      "group": "fusion",
+      "source": "val_final:fused_fixed",
+      "rank1": 0.9688,
+      "rank3": 1.0,
+      "auc": 0.9989,
+      "note": ""
+    },
+    {
+      "row": "C4",
+      "description": "fused quality-weighted (F2)",
+      "group": "fusion",
+      "source": "val_final:fused_quality",
+      "rank1": 0.9688,
+      "rank3": 1.0,
+      "auc": 0.999,
+      "note": ""
+    },
+    {
+      "row": "C5",
+      "description": "fused gate (F3, shipped)",
+      "group": "fusion",
+      "source": "val_final:fused_gate",
+      "rank1": 1.0,
+      "rank3": 1.0,
+      "auc": 0.9994,
+      "note": "shipped"
+    },
+    {
+      "row": "C6",
+      "description": "fused score-level (F4)",
+      "group": "fusion",
+      "source": "val_final:fused_score",
+      "rank1": 0.9792,
+      "rank3": 1.0,
+      "auc": 0.999,
+      "note": ""
+    }
+  ]
+}
