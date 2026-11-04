@@ -1,0 +1,8 @@
+{
+  "model_version": "mock-0.1",
+  "mode": "mock",
+  "recognizer": "mock",
+  "embed_dim": 512,
+  "gallery_count": 188,
+  "photo_root_hint": "/Users/pkheria7/Desktop/VisageTrace_Project/database/seed/placeholder_photos"
+}

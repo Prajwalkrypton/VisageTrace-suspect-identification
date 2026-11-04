@@ -76,13 +76,13 @@ Start date: Sat 31 Oct 2026. Demo: Wed 4 Nov 2026.
 
 | prompt | status | date | note |
 |---|---|---|---|
-| D0.1 migrations runner | todo | | |
-| D0.2 schema tests | todo | | |
-| D1.1 placeholder photos + mock export | todo | | |
-| D1.2 seed from export | todo | | |
-| D1.3 search tests + benchmark | todo | | |
-| D2.1 training telemetry ingestion | todo | | |
-| D2.2 ops scripts + handover | todo | | |
+| D0.1 migrations runner | PASS | 2026-11-01 | pgvector 0.8.7; status/apply/reset/re-apply all correct |
+| D0.2 schema tests | PASS | 2026-11-01 | pytest 12/12 green; temp DB created and dropped |
+| D1.1 placeholder photos + mock export | PASS | 2026-11-01 | 188 PNGs 256x256; export validated 7/7; unit norms OK |
+| D1.2 seed from export | PASS | 2026-11-01 | mock-0.1 active; 188 emb; splits 76/12/100; idempotent; purge_model.py |
+| D1.3 search tests + benchmark | PASS | 2026-11-01 | 50 query correctness; prob sum=1; bench table in README |
+| D2.1 training telemetry ingestion | PASS | 2026-11-01 | 2 MOCK runs; 708 epoch / 4218 step / 64 artifact; idempotent; NaN skipped |
+| D2.2 ops scripts + handover | PASS | 2026-11-01 | reset_dev / backup / restore / db_stats; README complete; 31 tests green |
 
 ## Integration and final testing (Pranav)
 
