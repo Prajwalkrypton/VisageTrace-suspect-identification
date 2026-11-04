@@ -4,5 +4,5 @@
   "recognizer": "mock",
   "embed_dim": 512,
   "gallery_count": 188,
-  "photo_root_hint": "/Users/pkheria7/Desktop/VisageTrace_Project/database/seed/placeholder_photos"
+  "photo_root_hint": "C:\\Users\\thena\\MyDocuments\\Documents\\DL\\EL\\VisageTrace_Project\\database\\seed\\placeholder_photos"
 }

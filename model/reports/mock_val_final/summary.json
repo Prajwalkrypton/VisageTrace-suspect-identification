@@ -1,0 +1,10 @@
+{
+  "name": "val_final",
+  "note": "MOCK NUMBERS, structure only",
+  "fused": {
+    "rank1": 0.0,
+    "rank3": 0.0,
+    "auc": 0.0,
+    "f1": 0.0
+  }
+}
