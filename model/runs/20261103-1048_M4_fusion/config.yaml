@@ -1,0 +1,12 @@
+seed: 42
+cache: E:\2nd Year\GitHub\VisageTrace_Project\model\weights\cache\embeddings.npz
+sketch_run: 20261102-0110_M2_finetune_resume
+cctv_run: 20261103-0255_M3_fix
+f3:
+  lr: 0.001
+  wd: 0.001
+  batch: 64
+  epochs: 200
+  tau: 0.05
+  patience: 20
+  modality_dropout: 0.15

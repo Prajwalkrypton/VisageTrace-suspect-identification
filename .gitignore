@@ -50,3 +50,39 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# ---------------------------------------------------------------------------------------------
+# Minimum runnable bundle (committed so a fresh clone can run real mode and the model tests).
+# Last match wins in .gitignore, so these re-includes must stay at the end of the file.
+# The two large trained generators are NOT here (GitHub caps files at 100 MB); they come from
+# the GitHub Release via model/scripts/01b_download_trained.py.
+dataset/
+!dataset/
+dataset/*
+!dataset/demo/
+!dataset/test_samples/
+!dataset/splits/
+!dataset/processed/
+dataset/processed/qc/
+!dataset/cctv/
+dataset/cctv/*
+!dataset/cctv/cctv_manifest.csv
+!dataset/cctv/val/
+dataset/cctv/val/*
+!dataset/cctv/val/input/
+
+!model/export/MODEL_CARD.md
+!model/export/calibration.json
+!model/export/fusion.json
+!model/export/quality_stats.json
+!model/export/gallery/
+!model/export/gallery/*.npy
+!model/export/weights/
+model/export/weights/*
+!model/export/weights/fusion_gate.pth
+
+!model/runs/20261102-0110_M2_finetune_resume/
+!model/runs/20261103-0255_M3_fix/
+!model/runs/20261103-1048_M4_fusion/
+model/runs/*/checkpoints/
+model/runs/*/samples/

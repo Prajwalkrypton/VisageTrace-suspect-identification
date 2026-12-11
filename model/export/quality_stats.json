@@ -1,0 +1,17 @@
+{
+  "sketch": {
+    "norm_mean": 21.955428248957585,
+    "norm_std": 1.2209561756645275,
+    "edge_mean": 0.08283655267012746,
+    "edge_std": 0.01313250551427089
+  },
+  "cctv": {
+    "norm_mean": 19.647059889216173,
+    "norm_std": 1.4141156795756786,
+    "lap_mean": 5.011629324935606,
+    "lap_std": 0.46934459981718524
+  },
+  "sketch_run": "20261102-0110_M2_finetune_resume",
+  "cctv_run": "20261103-0255_M3_fix",
+  "note": "q_sketch = [det_conf, sigmoid(z(arcface_norm)), 1-min(1,|edge-mean|/mean), clip(flip_cos)]; q_cctv = [det_conf, sigmoid(z(arcface_norm)), 1-occ_pred, sigmoid(z(log_lap_var))]; z-stats on TRAIN rows only."
+}

@@ -1,0 +1,8 @@
+- epoch 9 [feedback] weak cells [np.str_('both/clean'), np.str_('both/degraded')] (val rank-1 < mean 0.81 - 0.10); boost x1.5 for 10 epochs.
+- epoch 9 [feedback] hard identities ['f-006-01', 'f-013-01', 'f-017-01', 'f-011-01', 'f-022-01', 'f-032-01'] weighted x2.0.
+- epoch 19 [feedback] weak cells [np.str_('both/clean'), np.str_('both/degraded')] (val rank-1 < mean 0.77 - 0.10); boost x1.5 for 10 epochs.
+- epoch 19 [feedback] hard identities ['f-032-01', 'f-006-01', 'f-013-01', 'f-017-01'] weighted x2.0.
+- epoch 29 [feedback] weak cells [np.str_('both/clean'), np.str_('both/degraded')] (val rank-1 < mean 0.76 - 0.10); boost x1.5 for 10 epochs.
+- epoch 29 [feedback] hard identities ['f-032-01', 'f-006-01', 'f-013-01', 'f-017-01'] weighted x2.0.
+- epoch 39 [feedback] weak cells [np.str_('both/clean'), np.str_('both/degraded')] (val rank-1 < mean 0.77 - 0.10); boost x1.5 for 10 epochs.
+- epoch 39 [feedback] hard identities ['f-032-01', 'f-006-01', 'f-013-01', 'f-017-01', 'f-022-01'] weighted x2.0.

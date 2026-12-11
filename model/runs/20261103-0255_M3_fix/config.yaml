@@ -1,0 +1,53 @@
+seed: 42
+data:
+  manifest: ../dataset/cctv/cctv_manifest.csv
+  canonical_dir: ../dataset/cctv_canonical
+  splits: ../dataset/splits/splits.json
+  template: ../dataset/processed/canonical_template.json
+  image_size: 256
+  align_jitter_px: 3
+  align_jitter_deg: 3
+  hflip: 0.5
+model:
+  nf: 64
+  mask_nf: 32
+  d_nf: 64
+loss:
+  w_adv: 1.0
+  w_l1: 100.0
+  l1_mask_weight: 5.0
+  w_vgg: 10.0
+  w_id_max: 5.0
+  id_ramp_start: 0
+  id_ramp_end: 15
+  w_nce: 0.1
+  nce_tau: 0.07
+  nce_start_epoch: 15
+  w_mask: 1.0
+diffaug:
+  policy: color,translation,cutout
+  p: 0.8
+train:
+  init_from: runs/20261102-0110_M2_finetune_resume/checkpoints/best_ema.pth
+  epochs: 100
+  batch_size: 8
+  lr_g: 0.0002
+  lr_d: 0.0002
+  betas:
+  - 0.5
+  - 0.999
+  lr_decay_start: 50
+  amp: true
+  ema_decay: 0.999
+  grad_clip: 10.0
+  sampler: cell_balanced
+  weak_cell_boost: 1.5
+  hard_id_weight: 2.0
+  hard_id_refresh_evals: 2
+eval:
+  every_epochs: 5
+  train_probe_ids: 12
+  sample_ids: 4
+  select_metric: val_rank1
+  early_stop_patience: 6
+  gallery: train_val

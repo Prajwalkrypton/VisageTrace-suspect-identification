@@ -1,0 +1,148 @@
+{
+  "run_id": "20261103-1048_M4_fusion",
+  "f2_grid": {
+    "1": 0.9967105263157895,
+    "2": 0.9967105263157895,
+    "4": 0.9958881578947368,
+    "8": 0.9958881578947368
+  },
+  "f2_w": 1.0,
+  "f4_grid": {
+    "0.3": 0.9794407894736842,
+    "0.4": 0.990953947368421,
+    "0.5": 0.9967105263157895,
+    "0.6": 0.9983552631578947,
+    "0.7": 0.9983552631578947
+  },
+  "f4_ws": 0.6,
+  "f3_best_epoch": 1,
+  "f3_val_rank1": 1.0,
+  "results": {
+    "F0a sketch": {
+      "rank1": 0.9166666666666666,
+      "rank3": 1.0,
+      "rank5": 1.0,
+      "mrr": 0.9583333333333334,
+      "auc": 0.9976053639846744,
+      "f1": 0.6470588235294118
+    },
+    "F0b cctv": {
+      "rank1": 0.8125,
+      "rank3": 0.875,
+      "rank5": 0.90625,
+      "mrr": 0.8508947724169498,
+      "auc": 0.9740768179278417,
+      "f1": 0.6015625
+    },
+    "F1 fixed": {
+      "rank1": 0.96875,
+      "rank3": 1.0,
+      "rank5": 1.0,
+      "mrr": 0.9826388888888888,
+      "auc": 0.9989249082056195,
+      "f1": 0.6886446886446885
+    },
+    "F2 quality (w=1)": {
+      "rank1": 0.96875,
+      "rank3": 1.0,
+      "rank5": 1.0,
+      "mrr": 0.9826388888888888,
+      "auc": 0.9989735492496807,
+      "f1": 0.6886446886446885
+    },
+    "F4 score (ws=0.6)": {
+      "rank1": 0.9791666666666666,
+      "rank3": 1.0,
+      "rank5": 1.0,
+      "mrr": 0.9895833333333334,
+      "auc": 0.9989935045498084,
+      "f1": 0.6886446886446885
+    },
+    "F3 gate": {
+      "rank1": 1.0,
+      "rank3": 1.0,
+      "rank5": 1.0,
+      "mrr": 1.0,
+      "auc": 0.9994287795338442,
+      "f1": 0.6981818181818182
+    }
+  },
+  "per_cell": {
+    "F0a sketch": {
+      "none/clean": 0.9166666666666666,
+      "none/degraded": 0.9166666666666666,
+      "mask/clean": 0.9166666666666666,
+      "mask/degraded": 0.9166666666666666,
+      "glasses/clean": 0.9166666666666666,
+      "glasses/degraded": 0.9166666666666666,
+      "both/clean": 0.9166666666666666,
+      "both/degraded": 0.9166666666666666
+    },
+    "F0b cctv": {
+      "none/clean": 1.0,
+      "none/degraded": 1.0,
+      "mask/clean": 1.0,
+      "mask/degraded": 0.75,
+      "glasses/clean": 1.0,
+      "glasses/degraded": 0.8333333333333334,
+      "both/clean": 0.6666666666666666,
+      "both/degraded": 0.25
+    },
+    "F1 fixed": {
+      "none/clean": 1.0,
+      "none/degraded": 1.0,
+      "mask/clean": 1.0,
+      "mask/degraded": 1.0,
+      "glasses/clean": 1.0,
+      "glasses/degraded": 1.0,
+      "both/clean": 1.0,
+      "both/degraded": 0.75
+    },
+    "F2 quality (w=1)": {
+      "none/clean": 1.0,
+      "none/degraded": 1.0,
+      "mask/clean": 1.0,
+      "mask/degraded": 1.0,
+      "glasses/clean": 1.0,
+      "glasses/degraded": 1.0,
+      "both/clean": 1.0,
+      "both/degraded": 0.75
+    },
+    "F4 score (ws=0.6)": {
+      "none/clean": 1.0,
+      "none/degraded": 1.0,
+      "mask/clean": 1.0,
+      "mask/degraded": 1.0,
+      "glasses/clean": 1.0,
+      "glasses/degraded": 1.0,
+      "both/clean": 1.0,
+      "both/degraded": 0.8333333333333334
+    },
+    "F3 gate": {
+      "none/clean": 1.0,
+      "none/degraded": 1.0,
+      "mask/clean": 1.0,
+      "mask/degraded": 1.0,
+      "glasses/clean": 1.0,
+      "glasses/degraded": 1.0,
+      "both/clean": 1.0,
+      "both/degraded": 1.0
+    }
+  },
+  "best_parameter_free": "F4 score (ws=0.6)",
+  "ship_gate": true,
+  "select_margin_queries": 2,
+  "chosen": "F3 gate",
+  "fusion_json": {
+    "method": "gate",
+    "alpha": 0.5,
+    "w": 1.0,
+    "w_sketch": 0.6
+  },
+  "modality_missing": {
+    "F3 sketch-only": 0.9166666666666666,
+    "F0a sketch": 0.9166666666666666,
+    "F3 cctv-only": 0.8125,
+    "F0b cctv": 0.8125
+  }
+}

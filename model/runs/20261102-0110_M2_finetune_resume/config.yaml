@@ -1,0 +1,42 @@
+seed: 42
+model:
+  nf: 64
+  depth: 8
+  attn_res: 32
+  dropout: 0.5
+  gated: false
+pretrain:
+  batch_size: 8
+  lr: 0.0002
+  max_epochs: 200
+  lr_decay_start: 100
+  log_every: 20
+finetune:
+  batch_size: 8
+  lr: 0.0002
+  max_epochs: 200
+  lr_decay_start: 100
+  log_every: 10
+  init_from: null
+eval:
+  every_epochs: 5
+  early_stop_patience: 16
+  embed_batch: 16
+loss:
+  w_adv: 1.0
+  w_l1: 100.0
+  l1_mask_weight: 1.0
+  w_vgg: 10.0
+  w_id_max: 5.0
+  id_ramp_start: 0
+  id_ramp_end: 20
+  w_nce: 1.0
+  nce_tau: 0.07
+  nce_start_epoch: 20
+  w_mask: 0.0
+  diffaug_policy: color,translation,cutout
+  diffaug_p: 0.8
+  grad_clip: 10.0
+data:
+  augment: true
+  num_workers: 0

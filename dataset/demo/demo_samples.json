@@ -1,0 +1,194 @@
+[
+  {
+    "id": "demo-01-easy",
+    "title": "Subject 12, none/clean",
+    "sketch_url": "/media/demo/f-016-01_sketch.png",
+    "cctv_url": "/media/demo/f-016-01_c1_none_clean.png",
+    "condition": "none/clean",
+    "expected_subject_code": "f-016-01"
+  },
+  {
+    "id": "demo-01-hard",
+    "title": "Subject 12, both/degraded",
+    "sketch_url": "/media/demo/f-016-01_sketch.png",
+    "cctv_url": "/media/demo/f-016-01_c8_both_degraded.png",
+    "condition": "both/degraded",
+    "expected_subject_code": "f-016-01"
+  },
+  {
+    "id": "demo-02-easy",
+    "title": "Subject 40, none/clean",
+    "sketch_url": "/media/demo/f1-001-01_sketch.png",
+    "cctv_url": "/media/demo/f1-001-01_c1_none_clean.png",
+    "condition": "none/clean",
+    "expected_subject_code": "f1-001-01"
+  },
+  {
+    "id": "demo-02-hard",
+    "title": "Subject 40, both/degraded",
+    "sketch_url": "/media/demo/f1-001-01_sketch.png",
+    "cctv_url": "/media/demo/f1-001-01_c8_both_degraded.png",
+    "condition": "both/degraded",
+    "expected_subject_code": "f1-001-01"
+  },
+  {
+    "id": "demo-03-easy",
+    "title": "Subject 54, none/clean",
+    "sketch_url": "/media/demo/f1-015-01_sketch.png",
+    "cctv_url": "/media/demo/f1-015-01_c1_none_clean.png",
+    "condition": "none/clean",
+    "expected_subject_code": "f1-015-01"
+  },
+  {
+    "id": "demo-03-hard",
+    "title": "Subject 54, mask/degraded",
+    "sketch_url": "/media/demo/f1-015-01_sketch.png",
+    "cctv_url": "/media/demo/f1-015-01_c4_mask_degraded.png",
+    "condition": "mask/degraded",
+    "expected_subject_code": "f1-015-01"
+  },
+  {
+    "id": "demo-04-easy",
+    "title": "Subject 55, glasses/clean",
+    "sketch_url": "/media/demo/m-008-01_sketch.png",
+    "cctv_url": "/media/demo/m-008-01_c5_glasses_clean.png",
+    "condition": "glasses/clean",
+    "expected_subject_code": "m-008-01"
+  },
+  {
+    "id": "demo-04-hard",
+    "title": "Subject 55, both/degraded",
+    "sketch_url": "/media/demo/m-008-01_sketch.png",
+    "cctv_url": "/media/demo/m-008-01_c8_both_degraded.png",
+    "condition": "both/degraded",
+    "expected_subject_code": "m-008-01"
+  },
+  {
+    "id": "demo-05-easy",
+    "title": "Subject 107, glasses/clean",
+    "sketch_url": "/media/demo/m-061-01_sketch.png",
+    "cctv_url": "/media/demo/m-061-01_c5_glasses_clean.png",
+    "condition": "glasses/clean",
+    "expected_subject_code": "m-061-01"
+  },
+  {
+    "id": "demo-05-hard",
+    "title": "Subject 107, both/degraded",
+    "sketch_url": "/media/demo/m-061-01_sketch.png",
+    "cctv_url": "/media/demo/m-061-01_c8_both_degraded.png",
+    "condition": "both/degraded",
+    "expected_subject_code": "m-061-01"
+  },
+  {
+    "id": "demo-06-easy",
+    "title": "Subject 110, glasses/clean",
+    "sketch_url": "/media/demo/m-064-01_sketch.png",
+    "cctv_url": "/media/demo/m-064-01_c5_glasses_clean.png",
+    "condition": "glasses/clean",
+    "expected_subject_code": "m-064-01"
+  },
+  {
+    "id": "demo-06-hard",
+    "title": "Subject 110, both/degraded",
+    "sketch_url": "/media/demo/m-064-01_sketch.png",
+    "cctv_url": "/media/demo/m-064-01_c8_both_degraded.png",
+    "condition": "both/degraded",
+    "expected_subject_code": "m-064-01"
+  },
+  {
+    "id": "demo-07-easy",
+    "title": "Subject 119, glasses/clean",
+    "sketch_url": "/media/demo/m-073-01_sketch.png",
+    "cctv_url": "/media/demo/m-073-01_c5_glasses_clean.png",
+    "condition": "glasses/clean",
+    "expected_subject_code": "m-073-01"
+  },
+  {
+    "id": "demo-07-hard",
+    "title": "Subject 119, both/degraded",
+    "sketch_url": "/media/demo/m-073-01_sketch.png",
+    "cctv_url": "/media/demo/m-073-01_c8_both_degraded.png",
+    "condition": "both/degraded",
+    "expected_subject_code": "m-073-01"
+  },
+  {
+    "id": "demo-08-easy",
+    "title": "Subject 135, glasses/clean",
+    "sketch_url": "/media/demo/m-089-01_sketch.png",
+    "cctv_url": "/media/demo/m-089-01_c5_glasses_clean.png",
+    "condition": "glasses/clean",
+    "expected_subject_code": "m-089-01"
+  },
+  {
+    "id": "demo-08-hard",
+    "title": "Subject 135, mask/degraded",
+    "sketch_url": "/media/demo/m-089-01_sketch.png",
+    "cctv_url": "/media/demo/m-089-01_c4_mask_degraded.png",
+    "condition": "mask/degraded",
+    "expected_subject_code": "m-089-01"
+  },
+  {
+    "id": "demo-09-easy",
+    "title": "Subject 152, glasses/clean",
+    "sketch_url": "/media/demo/m1-005-01_sketch.png",
+    "cctv_url": "/media/demo/m1-005-01_c5_glasses_clean.png",
+    "condition": "glasses/clean",
+    "expected_subject_code": "m1-005-01"
+  },
+  {
+    "id": "demo-09-hard",
+    "title": "Subject 152, mask/degraded",
+    "sketch_url": "/media/demo/m1-005-01_sketch.png",
+    "cctv_url": "/media/demo/m1-005-01_c4_mask_degraded.png",
+    "condition": "mask/degraded",
+    "expected_subject_code": "m1-005-01"
+  },
+  {
+    "id": "demo-10-easy",
+    "title": "Subject 156, none/clean",
+    "sketch_url": "/media/demo/m1-009-01_sketch.png",
+    "cctv_url": "/media/demo/m1-009-01_c1_none_clean.png",
+    "condition": "none/clean",
+    "expected_subject_code": "m1-009-01"
+  },
+  {
+    "id": "demo-10-hard",
+    "title": "Subject 156, both/degraded",
+    "sketch_url": "/media/demo/m1-009-01_sketch.png",
+    "cctv_url": "/media/demo/m1-009-01_c8_both_degraded.png",
+    "condition": "both/degraded",
+    "expected_subject_code": "m1-009-01"
+  },
+  {
+    "id": "demo-11-easy",
+    "title": "Subject 159, none/clean",
+    "sketch_url": "/media/demo/m1-012-01_sketch.png",
+    "cctv_url": "/media/demo/m1-012-01_c1_none_clean.png",
+    "condition": "none/clean",
+    "expected_subject_code": "m1-012-01"
+  },
+  {
+    "id": "demo-11-hard",
+    "title": "Subject 159, both/degraded",
+    "sketch_url": "/media/demo/m1-012-01_sketch.png",
+    "cctv_url": "/media/demo/m1-012-01_c8_both_degraded.png",
+    "condition": "both/degraded",
+    "expected_subject_code": "m1-012-01"
+  },
+  {
+    "id": "demo-12-easy",
+    "title": "Subject 166, glasses/clean",
+    "sketch_url": "/media/demo/m1-019-01_sketch.png",
+    "cctv_url": "/media/demo/m1-019-01_c5_glasses_clean.png",
+    "condition": "glasses/clean",
+    "expected_subject_code": "m1-019-01"
+  },
+  {
+    "id": "demo-12-hard",
+    "title": "Subject 166, mask/degraded",
+    "sketch_url": "/media/demo/m1-019-01_sketch.png",
+    "cctv_url": "/media/demo/m1-019-01_c4_mask_degraded.png",
+    "condition": "mask/degraded",
+    "expected_subject_code": "m1-019-01"
+  }
+]
