@@ -28,6 +28,33 @@ def list_runs(conn) -> List[RunSummary]:
     return items
 
 
+def _derive_best_from_metrics(conn, run_id: str) -> tuple[Optional[int], Dict[str, Any]]:
+    """Select best epoch by val_rank1 + 0.001*val_id_cos from train_metrics when summary is absent."""
+    rows = conn.execute(
+        """SELECT epoch, metric, value FROM train_metrics
+           WHERE run_id = %s AND metric IN ('val_rank1','val_id_cos')
+           ORDER BY epoch""",
+        (run_id,),
+    ).fetchall()
+    if not rows:
+        return None, {}
+
+    epoch_data: Dict[int, Dict[str, float]] = {}
+    for epoch, metric, value in rows:
+        epoch_data.setdefault(epoch, {})[metric] = value
+
+    best_epoch = max(
+        epoch_data,
+        key=lambda e: (epoch_data[e].get("val_rank1") or 0) + 0.001 * (epoch_data[e].get("val_id_cos") or 0),
+    )
+
+    all_rows = conn.execute(
+        "SELECT metric, value FROM train_metrics WHERE run_id = %s AND epoch = %s",
+        (run_id, best_epoch),
+    ).fetchall()
+    return best_epoch, {m: v for m, v in all_rows if v is not None}
+
+
 def get_run(conn, run_id: str) -> Optional[RunDetail]:
     row = conn.execute(
         """SELECT run_id, phase, title, started_at, summary, config
@@ -41,6 +68,9 @@ def get_run(conn, run_id: str) -> Optional[RunDetail]:
     config = row[5] if isinstance(row[5], dict) else json.loads(row[5] or "{}")
     best_epoch = summary.get("best_epoch")
     best = summary.get("best", {})
+
+    if not best:
+        best_epoch, best = _derive_best_from_metrics(conn, run_id)
 
     return RunDetail(
         run_id=row[0],

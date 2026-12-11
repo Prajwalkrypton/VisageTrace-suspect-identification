@@ -23,6 +23,14 @@ import psycopg
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from migrate import database_url  # noqa: E402
 
+def _read_csv(path: Path):
+    """Read a telemetry CSV, tolerating a file that is empty or has no header (blank smoke runs)."""
+    try:
+        return pd.read_csv(path)
+    except pd.errors.EmptyDataError:
+        return None
+
+
 STEP_EVERY = 10          # keep every 10th logged step row (steps are already logged every 10 iterations)
 PHASE_TITLES = {"M2": "GAN 1.0", "M3": "GAN 2.0", "M4": "Fusion", "M5": "Buffer", "T0": "Final test"}
 
@@ -65,14 +73,15 @@ def ingest_run(conn, run_dir: Path, runs_root: Path):
                         VALUES (%s, %s, %s, to_timestamp(%s, 'YYYYMMDD-HH24MI'), %s, %s)""",
                      (run_id, phase, title, parts[0], json.dumps(config, default=str), json.dumps(summary, default=str)))
         n_ep = n_st = 0
-        if (run_dir / "epochs.csv").exists() and (run_dir / "epochs.csv").stat().st_size:
-            rows = _long(pd.read_csv(run_dir / "epochs.csv"), "epoch")
+        ep = _read_csv(run_dir / "epochs.csv") if (run_dir / "epochs.csv").exists() else None
+        if ep is not None and not ep.empty:
+            rows = _long(ep, "epoch")
             with conn.cursor() as cur:
                 cur.executemany("INSERT INTO train_metrics (run_id, epoch, metric, value) VALUES (%s, %s, %s, %s) "
                                 "ON CONFLICT DO NOTHING", [(run_id, *r) for r in rows])
             n_ep = len(rows)
-        if (run_dir / "steps.csv").exists() and (run_dir / "steps.csv").stat().st_size:
-            st = pd.read_csv(run_dir / "steps.csv")
+        st = _read_csv(run_dir / "steps.csv") if (run_dir / "steps.csv").exists() else None
+        if st is not None and not st.empty:
             st = st.iloc[::max(1, STEP_EVERY // 10)] if len(st) > 20000 else st
             rows = _long(st, "step")
             with conn.cursor() as cur:

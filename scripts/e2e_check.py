@@ -54,7 +54,7 @@ def main():
             check(f"identify {d.id}", False, f"{r.status_code} {r.text[:120]}")
             continue
         res = C.IdentifyResponse.model_validate(r.json())
-        first_qid = first_qid or res.query_id
+        first_qid = res.query_id  # track the most recent query so it appears in the newest-first history page
         stage_ok = all(c.get(s.image_url).status_code == 200 for s in res.stages)
         probs = [m.probability for m in res.results]
         check(f"identify {d.id}", len(res.results) == 3 and stage_ok and probs == sorted(probs, reverse=True),

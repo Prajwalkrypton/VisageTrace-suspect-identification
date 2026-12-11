@@ -1,4 +1,5 @@
 import { NavLink } from "react-router-dom"
+import { useHealth } from "@/api/hooks"
 import {
   Search,
   History,
@@ -7,6 +8,7 @@ import {
   Scale,
   Cpu,
   Fingerprint,
+  Sparkles,
 } from "lucide-react"
 import {
   Sidebar,
@@ -22,6 +24,7 @@ import {
 
 const navItems = [
   { title: "Investigate", url: "/investigate", icon: Search },
+  { title: "How It Works", url: "/how-it-works", icon: Sparkles },
   { title: "History", url: "/history", icon: History },
   { title: "Gallery", url: "/gallery", icon: Users },
   { title: "Training", url: "/training", icon: LineChart },
@@ -30,6 +33,7 @@ const navItems = [
 ]
 
 export function AppSidebar() {
+  const { data: health } = useHealth()
   return (
     <Sidebar collapsible="icon" className="border-r border-border">
       <SidebarHeader className="h-14 border-b border-border flex items-center justify-between px-3">
@@ -80,7 +84,7 @@ export function AppSidebar() {
             Engine
           </span>
           <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-muted/60 text-foreground border border-border">
-            mock-0.1
+            {health?.model_version ?? "—"}
           </span>
         </div>
       </SidebarFooter>

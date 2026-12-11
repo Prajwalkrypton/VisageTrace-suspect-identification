@@ -64,7 +64,7 @@ export function Dropzone({ label, file, onFile, disabled }: DropzoneProps) {
     }
   }, [file, clearPreview, loadPreview]);
 
-  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+  const { getRootProps, getInputProps, isDragActive, open } = useDropzone({
     accept: ACCEPTED_TYPES,
     maxSize: MAX_SIZE_BYTES,
     maxFiles: 1,
@@ -103,6 +103,7 @@ export function Dropzone({ label, file, onFile, disabled }: DropzoneProps) {
       {fileInfo ? (
         // Filled state: preview + metadata
         <div className="relative flex items-start gap-3 rounded-md border border-border bg-muted/30 p-2">
+          <input {...getInputProps()} />
           <img
             src={fileInfo.previewUrl}
             alt={`${label} preview`}
@@ -114,19 +115,19 @@ export function Dropzone({ label, file, onFile, disabled }: DropzoneProps) {
               {fileInfo.width} × {fileInfo.height}
             </p>
             <div className="mt-auto flex gap-1.5">
-              {/* Replace triggers the dropzone click */}
-              <div {...getRootProps({ onClick: (e) => e.stopPropagation() })}>
-                <input {...getInputProps()} />
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="h-7 gap-1 px-2 text-xs"
-                  onClick={() => (document.querySelector(`[data-dz-input-${label}]`) as HTMLInputElement)?.click()}
-                >
-                  <RefreshCw className="h-3 w-3" />
-                  Replace
-                </Button>
-              </div>
+              {/* Replace opens the file dialog via react-dropzone's open() */}
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-7 gap-1 px-2 text-xs"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  open();
+                }}
+              >
+                <RefreshCw className="h-3 w-3" />
+                Replace
+              </Button>
               <Button
                 size="sm"
                 variant="ghost"

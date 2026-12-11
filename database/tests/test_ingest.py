@@ -7,6 +7,7 @@ D2.1 ingestion tests on the temporary test database.
 
 import json
 import math
+import shutil
 import sys
 from pathlib import Path
 
@@ -22,14 +23,30 @@ sys.path.insert(0, str(INGEST_DIR))
 sys.path.insert(0, str(DB_DIR / "scripts"))
 
 
-def _ingest_once(conn):
+MOCK_RUNS = ("20261101-0900_M2_mock_gan1", "20261101-0900_M3_mock_gan2")
+
+
+def _ingest_once(conn, runs_root: Path = RUNS_ROOT):
     from ingest_runs import ingest_run, ingest_reports
     results = []
-    for d in sorted(RUNS_ROOT.iterdir()):
+    for d in sorted(runs_root.iterdir()):
         if d.is_dir():
-            results.append(ingest_run(conn, d, RUNS_ROOT))
+            results.append(ingest_run(conn, d, runs_root))
     n_reports = ingest_reports(conn, REPORTS_ROOT) if REPORTS_ROOT.exists() else 0
     return results, n_reports
+
+
+def _mock_runs_root(tmp_path: Path) -> Path:
+    """Copy the two mock telemetry runs into an isolated dir so the known totals hold
+    regardless of which real runs are present in (or removed from) model/runs."""
+    missing = [n for n in MOCK_RUNS if not (RUNS_ROOT / n).is_dir()]
+    if missing:
+        pytest.skip(f"mock telemetry fixtures removed (post-integration): {missing}")
+    root = tmp_path / "mock_runs"
+    root.mkdir()
+    for name in MOCK_RUNS:
+        shutil.copytree(RUNS_ROOT / name, root / name)
+    return root
 
 
 def _counts(conn):
@@ -43,15 +60,16 @@ def _counts(conn):
 
 
 class TestIngestionIdempotency:
-    def test_reingestion_produces_identical_counts(self, db_conn):
-        _ingest_once(db_conn)
+    def test_reingestion_produces_identical_counts(self, db_conn, tmp_path):
+        runs = _mock_runs_root(tmp_path)
+        _ingest_once(db_conn, runs)
         c1 = _counts(db_conn)
-        _ingest_once(db_conn)
+        _ingest_once(db_conn, runs)
         c2 = _counts(db_conn)
         assert c1 == c2, f"Re-ingest changed counts: {c1} -> {c2}"
 
-    def test_two_runs_expected_totals(self, db_conn):
-        _ingest_once(db_conn)
+    def test_two_runs_expected_totals(self, db_conn, tmp_path):
+        _ingest_once(db_conn, _mock_runs_root(tmp_path))
         c = _counts(db_conn)
         assert c["runs"] == 2
         assert c["metrics"] == 708, f"Expected 708 epoch values, got {c['metrics']}"

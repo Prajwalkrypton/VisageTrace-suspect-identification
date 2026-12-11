@@ -6,6 +6,7 @@ import { AppSidebar } from "@/components/layout/AppSidebar"
 import { Header } from "@/components/layout/Header"
 import { MockBanner } from "@/components/layout/MockBanner"
 import { InvestigatePage } from "@/features/investigate/InvestigatePage"
+import { HowItWorksPage } from "@/features/how-it-works/HowItWorksPage"
 import { HistoryPage } from "@/features/history/HistoryPage"
 import { QueryDetailPage } from "@/features/history/QueryDetailPage"
 import { GalleryPage } from "@/features/gallery/GalleryPage"
@@ -66,6 +67,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <Navigate to="/investigate" replace /> },
       { path: "investigate", element: <InvestigatePage /> },
+      { path: "how-it-works", element: <HowItWorksPage /> },
       { path: "queries/:id", element: <QueryDetailPage /> },
       { path: "history", element: <HistoryPage /> },
       { path: "gallery", element: <GalleryPage /> },

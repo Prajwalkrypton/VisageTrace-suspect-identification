@@ -116,7 +116,7 @@ def main():
     if args.db:
         try:
             import psycopg
-            with psycopg.connect(args.db, autocommit=True) as conn:
+            with psycopg.connect(args.db, autocommit=True, connect_timeout=10) as conn:
                 cur = conn.cursor()
                 cur.execute("SELECT to_regclass('public.subjects') IS NOT NULL")
                 exists = cur.fetchone()[0]

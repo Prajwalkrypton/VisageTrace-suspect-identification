@@ -15,13 +15,19 @@ interface ErrorAlertProps {
 }
 
 export function ErrorAlert({ error, onRetry }: ErrorAlertProps) {
-  const errorTitle = error.error || "Operation failed"
+  const err: {
+    error?: string
+    detail?: string
+    request_id?: string | null
+    message?: string
+  } = error ?? {}
+  const errorTitle = err.error || "Operation failed"
   const detail =
-    error.detail ||
-    ("message" in error && error.message
-      ? error.message
+    err.detail ||
+    ("message" in err && err.message
+      ? err.message
       : "An unexpected system error occurred.")
-  const requestId = error.request_id
+  const requestId = err.request_id
 
   return (
     <Alert
